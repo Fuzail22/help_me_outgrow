@@ -47,9 +47,14 @@ export async function startDemo({ name, width = 1280, height = 800, mobile = fal
     }
     const esc = (s) => s.replace(/\\/g, '\\\\').replace(/'/g, '\u2019').replace(/:/g, '\\:').replace(/,/g, '\\,').replace(/%/g, '\\%');
     const font = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';
-    const size = width < 600 ? 17 : 22;
-    const draw = captions.map((c) => `drawtext=fontfile=${font}:text='${esc(c.text)}':fontcolor=white:fontsize=${size}:x=max(12\\,(w-text_w)/2):y=${height}+22:enable='between(t,${c.start.toFixed(2)},${c.end.toFixed(2)})'`);
-    const filter = [`pad=${width}:${height + 68}:0:0:color=0x1d2b2a`, ...draw].join(',');
+    // Wrapped to the picture's width (about 0.55 em a character); each caption shows from its start until the next.
+    const size = width < 600 ? 17 : 22; const perLine = Math.floor((width - 24) / (size * 0.56)); const lineH = Math.round(size * 1.35);
+    const wrap = (text) => text.split(' ').reduce((lines, w) => { const l = lines.at(-1); if (l && (l + ' ' + w).length <= perLine) lines[lines.length - 1] = l + ' ' + w; else lines.push(w); return lines; }, []);
+    const maxLines = Math.max(1, ...captions.map((c) => wrap(c.text).length));
+    const bar = Math.max(68, maxLines * lineH + 28);
+    const draw = captions.flatMap((c) => { const lines = wrap(c.text); const top = height + Math.round((bar - lines.length * lineH) / 2);
+      return lines.map((l, i) => `drawtext=fontfile=${font}:text='${esc(l)}':fontcolor=white:fontsize=${size}:x=(w-text_w)/2:y=${top + i * lineH}:enable='gte(t\\,${c.start.toFixed(2)})*lt(t\\,${c.end.toFixed(2)})'`); });
+    const filter = [`pad=${width}:${height + bar}:0:0:color=0x1d2b2a`, ...draw].join(',');
     const out = join(OUT, `${name}.mp4`);
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-vf', filter, '-c:v', 'libx264', '-preset', 'medium', '-crf', '26', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', out]);
     writeFileSync(join(OUT, `${name}.captions.json`), JSON.stringify(captions, null, 2));
