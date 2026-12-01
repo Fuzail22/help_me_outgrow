@@ -12,6 +12,7 @@ import express from 'express';
 import { apply, plan, readZip } from '../importer.js';
 import type { AdminRole, OwnTopic, User } from '../store/schema.js';
 import { audienceViews } from './groups.js';
+import { noteTags, topicTags } from '../tags.js';
 
 const lineBody = z.object({ body: z.string().trim().min(1).max(300), attribution: z.string().trim().max(120).nullish() });
 const withWarnings = <T extends { body: string }>(l: T) => ({ ...l, warnings: checkText(l.body) });
@@ -77,8 +78,8 @@ export function topicAdminRoutes(ctx: Ctx) {
     api.get(`${A}/topics`, need('editor'), h(async (_req, res) => {
       const [topics, own] = await Promise.all([ctx.platform.topics(), ctx.store.ownTopics.find({})]);
       const owned = new Map(own.map((o) => [o.platformTopicId, o]));
-      const audience = await audienceViews(ctx, topics.map((t) => t._id));
-      res.json({ topics: topics.map((t) => ({ ...t, audience: audience(t._id), own: owned.get(t._id) ? { userId: owned.get(t._id)!.userId, status: owned.get(t._id)!.status, visibility: owned.get(t._id)!.visibility } : null, system: t.slug === JOURNAL_TOPIC_SLUG })) });
+      const [audience, tags, notes] = await Promise.all([audienceViews(ctx, topics.map((t) => t._id)), topicTags(ctx), noteTags(ctx, topics.map((t) => t._id))]);
+      res.json({ topics: topics.map((t) => ({ ...t, audience: audience(t._id), tags: tags(t._id), noteTags: notes.topic(t._id), own: owned.get(t._id) ? { userId: owned.get(t._id)!.userId, status: owned.get(t._id)!.status, visibility: owned.get(t._id)!.visibility } : null, system: t.slug === JOURNAL_TOPIC_SLUG })) });
     }));
     api.post(`${A}/topics`, need('editor'), h(async (req, res) => {
       const b = parse(z.object({ slug: z.string().regex(/^[a-z0-9-]{2,40}$/), title: z.string().trim().min(1).max(60), description: z.string().trim().max(300).default(''), sensitive: z.boolean().default(false), repeat: z.boolean().default(false), visibility: z.enum(['public', 'private']).default('private') }), req.body);
@@ -93,7 +94,10 @@ export function topicAdminRoutes(ctx: Ctx) {
       await audit(ctx, who(req), 'topic.update', t.slug, before ? Object.fromEntries(Object.keys(b).map((k) => [k, k === 'retired' ? !!before.retiredAt : (before as any)[k]])) : null, b);
       res.json(t);
     }));
-    api.get(`${A}/topics/:id/lines`, need('editor'), h(async (req, res) => { res.json({ lines: (await ctx.platform.lines(req.params.id)).map(withWarnings) }); }));
+    api.get(`${A}/topics/:id/lines`, need('editor'), h(async (req, res) => {
+      const [lines, tags] = await Promise.all([ctx.platform.lines(req.params.id), noteTags(ctx, [req.params.id])]);
+      res.json({ lines: lines.map((l) => ({ ...withWarnings(l), tags: tags.line(l.id) })) });
+    }));
     api.post(`${A}/topics/:id/lines`, need('editor'), h(async (req, res) => {
       const { lines } = parse(z.object({ lines: z.array(lineBody).min(1).max(1000) }), req.body);
       const r = await ctx.platform.appendLines(req.params.id, lines);
@@ -119,7 +123,7 @@ export function topicAdminRoutes(ctx: Ctx) {
       if (!Buffer.isBuffer(req.body) || !req.body.length) throw new HttpError(422, 'invalid_zip', 'Send the zip file as the request body');
       const items = await plan(ctx, readZip(req.body));
       const view = (it: Awaited<ReturnType<typeof plan>>[number]) => ({
-        file: it.file, slug: it.slug, action: it.action, title: it.meta.title, visibility: it.meta.visibility ?? (it.action === 'create' ? 'private' : null),
+        file: it.file, slug: it.slug, action: it.action, title: it.meta.title, tags: it.meta.tags, visibility: it.meta.visibility ?? (it.action === 'create' ? 'private' : null),
         existingNotes: it.existingNotes, adding: it.add.length, duplicates: it.duplicates, warnings: it.warnings, changes: it.changes, errors: it.errors,
         sample: it.add.slice(0, 3).map((n) => ({ body: n.body, link: n.clickUrl, media: n.imageUrl, warnings: n.warnings.map((w) => w.match) })),
       });
