@@ -171,7 +171,7 @@ export function insightAdminRoutes(ctx: Ctx) {
     const A = '/api/admin';
     const titles = async () => new Map((await ctx.platform.topics()).map((t) => [t._id, t.title]));
     const row = (v: Visitor, title: Map<string, string>) => ({
-      alias: v.alias, firstSeen: v.firstSeen, lastSeen: v.lastSeen, visits: v.visits, signedIn: !!v.userId, country: v.country,
+      alias: v.alias, firstSeen: v.firstSeen, lastSeen: v.lastSeen, visits: v.visits, signedIn: !!v.userId, country: v.country === 'XX' ? 'unknown' : v.country,
       deviceType: v.signals.deviceType ?? null, os: v.signals.os ?? null, browser: v.signals.browser ?? null, language: v.signals.language ?? null, timezone: v.signals.timezone ?? null,
       installed: v.signals.installed ?? null, colorScheme: v.signals.colorScheme ?? null, referrerHost: v.signals.referrerHost ?? null, utmSource: v.signals.utmSource ?? null,
       topTopics: Object.entries(v.topics).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, score]) => ({ title: title.get(id) ?? '(removed topic)', score })),
@@ -190,7 +190,7 @@ export function insightAdminRoutes(ctx: Ctx) {
           visitors: list.length, signedIn: list.filter((v) => v.userId).length, active7d: list.filter((v) => v.lastSeen.getTime() >= week).length,
           suggestions: { shown, clicked, rate: shown ? Math.round((clicked / shown) * 1000) / 10 : 0 },
           deviceType: tally((v) => v.signals.deviceType), os: tally((v) => v.signals.os), browser: tally((v) => v.signals.browser), language: tally((v) => v.signals.language?.slice(0, 2)),
-          country: tally((v) => v.country), referrer: tally((v) => v.signals.utmSource || v.signals.referrerHost || 'direct'), colorScheme: tally((v) => v.signals.colorScheme),
+          country: tally((v) => (v.country === 'XX' ? null : v.country)), referrer: tally((v) => v.signals.utmSource || v.signals.referrerHost || 'direct'), colorScheme: tally((v) => v.signals.colorScheme),
           topTopics: sum((v) => v.topics, (k) => title.get(k) ?? '(removed topic)'), topTags: sum((v) => v.tags, (k) => k),
           topSearches: Object.entries(words).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([key, count]) => ({ key, count })),
         },

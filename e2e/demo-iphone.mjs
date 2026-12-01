@@ -54,7 +54,7 @@ try {
   await s.page.getByRole('note', { name: 'Add to Home Screen' }).scrollIntoViewIfNeeded(); await pause(4500);
   say('Choosing notes in Safari leads to the same guide instead of sign-in: iOS sends notifications only to Home Screen apps.');
   await s.page.goto(`${APP}/start`); await label(s.page, 'Safari on iPhone (emulated)');
-  await s.page.getByRole('button', { name: /Burnt out/ }).click(); await pause(600);
+  await s.page.locator('.finder').getByRole('button', { name: /Burnt out/ }).click(); await pause(600);
   await s.page.getByLabel('Time 1').fill('07:00'); await s.page.getByRole('button', { name: 'Continue' }).click(); await pause(600);
   await s.page.getByRole('button', { name: 'Continue' }).click();
   await s.page.getByRole('heading', { name: 'One step before you sign in' }).waitFor(); await pause(1200);
@@ -70,7 +70,7 @@ try {
   say('Opened from the Home Screen (simulated): no guide. Choose a topic and a time, sign in (dev login stands in for Google), allow.');
   await pause(2000);
   await s.page.getByRole('link', { name: 'Choose what you need' }).click(); await label(s.page, 'Home Screen app (emulated)');
-  await s.page.getByRole('button', { name: /Loss/ }).click(); await pause(700);
+  await s.page.locator('.finder').getByRole('button', { name: /Loss/ }).click(); await pause(700);
   await s.page.getByLabel('Time 1').fill('07:00'); await pause(500); await s.page.getByRole('button', { name: 'Continue' }).click(); await pause(700);
   await s.page.getByRole('button', { name: 'Continue' }).click(); await pause(700);
   await s.page.getByRole('checkbox').check(); await pause(500);

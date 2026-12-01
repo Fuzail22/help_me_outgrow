@@ -24,8 +24,14 @@ const { say, pause } = d;
       { s: { language: 'en-GB', timezone: 'Europe/London', deviceType: 'desktop', os: 'Windows', browser: 'Edge' }, e: [['view', by['low-mood']], ['search', null, 'cannot sleep']] },
       { s: { language: 'en-US', timezone: 'America/New_York', deviceType: 'phone', os: 'iOS', browser: 'Safari', installed: true }, e: [['pick', by['burnt-out']]] },
     ];
-    let i = 1;
-    for (const p of people) await fetch('/api/insights/events', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ visitorId: hex(i++), signals: p.s, events: p.e.map(([type, topicId, words]) => ({ type, ...(topicId ? { topicId } : {}), ...(words ? { words } : {}) })) }) });
+    return { people, hex: people.map((_, i) => hex(i + 1)) };
+  }).then(async ({ people, hex }) => {
+    // Sent from a separate, signed-out browser so these sample visitors are not linked to the admin's account.
+    const anon = await d.browser.newContext(); const a = await anon.newPage(); await a.goto(`${APP}/privacy`);
+    await a.evaluate(async ({ people, hex }) => {
+      for (let i = 0; i < people.length; i++) await fetch('/api/insights/events', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ visitorId: hex[i], signals: people[i].s, events: people[i].e.map(([type, topicId, words]) => ({ type, ...(topicId ? { topicId } : {}), ...(words ? { words } : {}) })) }) });
+    }, { people, hex });
+    await anon.close();
   });
   await c.close();
 }
