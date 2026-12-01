@@ -28,7 +28,7 @@ async function visitor({ device = devices['Pixel 7'], timezoneId = 'Asia/Kolkata
 async function onboard(page, { topic = /Burnt out/, time = '07:00', name } = {}) {
   await page.goto(APP);
   await page.getByRole('link', { name: 'Choose what you need' }).click();
-  await page.getByRole('button', { name: topic }).click();
+  await page.locator('.finder').getByRole('button', { name: topic }).click();
   await page.getByLabel('Time 1').fill(time);
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('radio', { name: '1 month' }).click();
@@ -278,7 +278,7 @@ test('a blocked permission prompt saves nothing and explains how to allow', asyn
   await v.context.addInitScript(() => { Notification.requestPermission = async () => 'denied'; });
   const enrolledBefore = (await stack.stats()).funnel.enrolled;
   await v.page.goto(`${APP}/start`);
-  await v.page.getByRole('button', { name: /Burnt out/ }).click();
+  await v.page.locator('.finder').getByRole('button', { name: /Burnt out/ }).click();
   await v.page.getByRole('button', { name: 'Continue' }).click();
   await v.page.getByRole('button', { name: 'Continue' }).click();
   await v.page.getByRole('checkbox').check();

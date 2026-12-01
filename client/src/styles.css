@@ -164,3 +164,18 @@ button.tag { cursor: pointer; } .tag .link { color: inherit; text-decoration: no
 .card em { color: var(--muted); font-style: normal; }
 .chip.small { min-height: 34px; }
 .card.wide { cursor: default; grid-column: 1 / -1; } .card.wide:hover { border-color: var(--line); } .finder.compact .cards { margin: 8px 0; }
+/* G14: suggestions and the first-visit notice */
+.personalise-notice { max-width: 720px; margin: 8px auto 0; background: var(--card); border: 1.5px solid var(--accent); border-radius: 14px; padding: 12px 16px; font-size: 15.5px; }
+.personalise-notice .btn { min-height: 40px; padding: 8px 16px; }
+.personalise-notice p { margin: 0 0 10px; } .personalise-notice .actions { margin: 0; }
+.suggestions { margin: 6px 0 18px; } .suggestions h2 { margin-bottom: 8px; } .suggestions .card em { color: var(--accent); font-style: normal; }
+/* G14 admin: visitors */
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+.stat { background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px; display: grid; gap: 2px; }
+.stat strong { font-size: 26px; } .stat span { color: var(--muted); font-size: 14px; }
+.tallies { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 18px; margin: 10px 0 18px; }
+.tally h3 { font-size: 15px; margin: 6px 0; } .tally ul, .tally ol { margin: 0; padding-left: 0; list-style: none; } .tally ol { padding-left: 20px; list-style: decimal; }
+.tally li { display: grid; grid-template-columns: minmax(70px, 40%) 1fr auto; align-items: center; gap: 8px; font-size: 14px; padding: 2px 0; }
+.tally ol li, .tally ul.plain li { display: list-item; }
+.tally-key { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tally-bar { height: 8px; border-radius: 4px; background: var(--accent); min-width: 2px; } .tally-n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.badge + .badge, code + .badge { margin-left: 6px; }

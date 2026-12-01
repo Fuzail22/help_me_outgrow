@@ -4,6 +4,7 @@ import { HELPLINE_URL } from '../lib/ns';
 import { useSession } from '../lib/session';
 import { Reconnect } from './Reconnect';
 import { Celebrate } from './Celebrate';
+import { PersonaliseNotice } from './Personalise';
 
 export function CareNote() {
   return (
@@ -25,6 +26,7 @@ export function Layout({ children }: { children: ReactNode }) {
       </header>
       <Reconnect />
       <Celebrate />
+      {!useLocation().pathname.startsWith('/admin') && <PersonaliseNotice />}
       <main>{children}</main>
       <footer>
         <CareNote />

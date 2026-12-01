@@ -48,7 +48,7 @@ test('import a zip of topics: preview shows what will happen, import creates and
   const push = await wirePush(v, p, stack);
   await p.route('**/auth/dev', (r) => { const b = JSON.parse(r.request().postData() ?? '{}'); return r.continue({ postData: JSON.stringify({ ...b, name: 'Morning reader' }) }); });
   await p.goto(`${APP}/start`);
-  await p.getByRole('button', { name: /Hard mornings/ }).click();
+  await p.locator('.finder').getByRole('button', { name: /Hard mornings/ }).click();
   await p.getByLabel('Time 1', { exact: true }).fill('07:00');
   await p.getByRole('button', { name: 'Continue' }).click();
   await p.getByRole('radio', { name: '1 week' }).click();

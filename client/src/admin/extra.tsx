@@ -5,6 +5,7 @@ import { Orders } from './Orders';
 import { JournalStats } from './JournalStats';
 import { Groups } from './Groups';
 import { Tags } from './Tags';
+import { Visitors } from './Visitors';
 
 /** Pages added by later steps (referral proofs, topics; orders and journal stats follow). */
 export const EXTRA_PAGES: AdminPage[] = [
@@ -14,4 +15,5 @@ export const EXTRA_PAGES: AdminPage[] = [
   { path: 'groups', title: 'Groups', min: 'editor', element: () => <Groups /> },
   { path: 'orders', title: 'Orders', min: 'viewer', element: () => <Orders /> },
   { path: 'journal', title: 'Journal', min: 'viewer', element: () => <JournalStats /> },
+  { path: 'visitors', title: 'Visitors', min: 'viewer', element: () => <Visitors /> },
 ];

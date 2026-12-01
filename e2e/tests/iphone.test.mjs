@@ -41,7 +41,7 @@ async function iphone({ ios = '17.5', homeScreen = false, grant = homeScreen, st
 }
 async function chooseNotes(page, topic = /Burnt out/) {
   await page.goto(`${APP}/start`);
-  await page.getByRole('button', { name: topic }).click();
+  await page.locator('.finder').getByRole('button', { name: topic }).click();
   await page.getByLabel('Time 1').fill('07:00');
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('radio', { name: '1 month' }).click();

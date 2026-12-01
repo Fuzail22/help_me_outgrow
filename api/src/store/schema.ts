@@ -49,6 +49,15 @@ export interface GroupMember { _id: string; groupId: Id; userId: Id; addedAt: Da
 /** G12: tags an editor put on a topic (`_id` = platform topic id) or on one note (`_id` = platform line id). */
 export interface TopicTags { _id: string; tags: string[]; updatedAt: Date; updatedBy: string }
 export interface NoteTags { _id: string; topicId: string; tags: string[]; updatedAt: Date; updatedBy: string }
+/**
+ * G14: one browser, by the random id it keeps (`_id`); `alias` is what admins see. `userId` links a signed-in person
+ * (never shown to admins). `topics` and `tags` are interest scores; `signals` is what the browser exposes.
+ */
+export interface Visitor {
+  _id: string; alias: string; firstSeen: Date; lastSeen: Date; visits: number; userId: Id | null; country: string;
+  signals: Record<string, any>; topics: Record<string, number>; tags: Record<string, number>; searches: { words: string; at: Date }[];
+  counts: { events: number; suggestionsShown: number; suggestionsClicked: number };
+}
 export interface TopicAudience { _id: string /* platform topic id */; mode: 'public' | 'restricted'; groupIds: Id[]; userIds: Id[]; updatedAt: Date; updatedBy: string }
 
 export interface Collections {
@@ -57,7 +66,7 @@ export interface Collections {
   entitlements: Collection<Entitlement>; orders: Collection<Order>; counters: Collection<Counter>; ownTopics: Collection<OwnTopic>;
   journal: Collection<JournalEntry>; journalReminders: Collection<JournalReminder>; waitlist: Collection<Waitlist>;
   groups: Collection<Group>; groupMembers: Collection<GroupMember>; topicAudiences: Collection<TopicAudience>;
-  topicTags: Collection<TopicTags>; noteTags: Collection<NoteTags>;
+  topicTags: Collection<TopicTags>; noteTags: Collection<NoteTags>; visitors: Collection<Visitor>;
 }
 export interface Store extends Collections { close(): Promise<void> }
 
@@ -82,6 +91,8 @@ export const INDEXES: Record<keyof Collections, IndexSpec[]> = {
   topicAudiences: [{ keys: ['groupIds'] }, { keys: ['userIds'] }],
   topicTags: [{ keys: ['tags'] }],
   noteTags: [{ keys: ['topicId'] }, { keys: ['tags'] }],
+  // Forgotten a year after the last visit.
+  visitors: [{ keys: ['alias'], unique: true }, { keys: ['userId'] }, { keys: ['lastSeen'], ttlSeconds: 365 * 86400 }],
 };
 
 /** [collection, index name] from older versions, dropped at start-up. */

@@ -46,7 +46,7 @@ const statsCard = async (p, title, s) => p.setContent(`<body style="margin:0;bac
 try {
   say('R1: rate a note from the notification itself. Setting up: one topic, 07:00 daily (demo login, local push service).');
   await page.getByRole('link', { name: 'Choose what you need' }).click(); await pause(900);
-  await page.getByRole('button', { name: /Burnt out/ }).click(); await pause(600);
+  await page.locator('.finder').getByRole('button', { name: /Burnt out/ }).click(); await pause(600);
   await page.getByLabel('Time 1', { exact: true }).fill('07:00'); await pause(600);
   await page.getByRole('button', { name: 'Continue' }).click(); await pause(600);
   await page.getByRole('radio', { name: '1 month' }).click(); await pause(500);
