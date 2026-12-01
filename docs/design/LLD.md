@@ -286,3 +286,20 @@ must match), filters, sortable headings (`aria-sort`; a second click reverses), 
 The view is kept in the address (`?t.q=…&t.sort=-notes`), so it survives a reload and can be shared. Topics filter by
 shown-to-people, who-sees-it, tag (on the topic or its notes) and sensitive; notes by status, tag (or none),
 spam-like wording and likely duplicates, with row checkboxes for tagging many notes at once.
+
+## G13. Topic search for people (choosing a topic; "Start a new course")
+
+**What it searches**: each word typed must match the topic's title, description, short name, a topic tag or a tag on
+its notes (G12); title and tag matches rank highest (`client/src/lib/search.ts`). A card says why it matched when it
+was not the title ("Tag: exhaustion", "Notes about: sleep"). Tag chips (the most used tags among the topics the person
+may see) narrow the list, all chosen tags at once. Order: best match, **My recent**, A to Z, most notes.
+
+**My recent** = topics the person followed (start dates from `/api/enrolments`, signed in) merged with topics chosen
+or opened on this device; recent searches are shown under the box. Both are kept in this browser only
+(`localStorage` `hmo_recent`, `hmo_searches`) and "Forget" clears them. Only counts (words, tags, results), never the
+words themselves, go to the platform's funnel events (`topic_searched`).
+
+**API**: `GET /api/public/topics` (no sign-in; cached 60 s) lists public, unretired topics whose audience is everyone,
+each `{ id, slug, title, description, sensitive, itemCount, repeat, tags, noteTags }`. Onboarding uses it before
+sign-in instead of the platform's own topic list, so a restricted topic (G11) no longer shows to visitors.
+`GET /api/me/limits` topics carry the same `tags` and `noteTags`.

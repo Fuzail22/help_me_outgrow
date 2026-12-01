@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Config, Enrolment } from '@notification-service/sdk';
-import { app, ns, type PublicConfig } from '../lib/ns';
+import { app, ns, type AppTopic, type PublicConfig } from '../lib/ns';
+import { TopicFinder } from '../components/TopicFinder';
+import { mergeRecent, rememberTopic } from '../lib/search';
 import { NotEnough, type NotEnoughInfo } from '../components/NotEnough';
 import { useSession } from '../lib/session';
 import { SignIn } from '../components/SignIn';
@@ -35,14 +37,25 @@ export function Onboard() {
   const [interest, setInterest] = useState(false);
   const [pub, setPub] = useState<PublicConfig | null>(null);
   const [short, setShort] = useState<NotEnoughInfo | null>(null);
-  // Signed in: the topics this person may follow (their own VAVP3 topics included), from our api.
-  const [mine, setMine] = useState<Config['topics'] | null>(null);
-  useEffect(() => { if (user) app.limits().then((l) => setMine(l.topics.map((t) => ({ id: t.id, slug: t.slug, title: t.title, description: t.description, itemCount: t.itemCount, sensitive: t.sensitive })))).catch(() => undefined); }, [user]);
+  // Signed in: the topics this person may follow (their own VAVP3 topics included), from our api. Before sign-in: the
+  // topics anyone may see (audience everyone, G11), with tags for the search (G13).
+  const [mine, setMine] = useState<AppTopic[] | null>(null);
+  const [open, setOpen] = useState<AppTopic[] | null>(null);
+  const [followed, setFollowed] = useState<{ topicId: string; startDate: string }[]>([]);
+  useEffect(() => {
+    if (!user) return;
+    app.limits().then((l) => setMine(l.topics)).catch(() => undefined);
+    app.enrolments().then(setFollowed).catch(() => undefined);
+  }, [user]);
+  const recent = useMemo(() => mergeRecent(followed), [followed, draft.topicId]);
 
-  useEffect(() => { ns.getConfig().then(setConfig).catch(() => setLoadError(true)); app.publicConfig().then(setPub).catch(() => undefined); void ns.track('onboard_start'); }, []);
+  useEffect(() => {
+    ns.getConfig().then(setConfig).catch(() => setLoadError(true)); app.publicConfig().then(setPub).catch(() => undefined);
+    app.publicTopics().then(setOpen).catch(() => setOpen(null)); void ns.track('onboard_start');
+  }, []);
   useEffect(() => { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); }, [draft]);
 
-  const topicList = mine ?? config?.topics ?? [];
+  const topicList: (AppTopic | Config['topics'][number])[] = mine ?? open ?? config?.topics ?? [];
   const topic = useMemo(() => topicList.find((t) => t.id === draft.topicId) ?? null, [topicList, draft.topicId]);
   const slots = toSlots(draft.days, draft.times);
   // An end date chosen to fit a short topic wins over the duration chips.
@@ -109,14 +122,9 @@ export function Onboard() {
       {step === 'topic' && (
         <>
           <h1>What are you going through?</h1>
-          <div className="cards">
-            {topicList.map((t) => (
-              <button key={t.id} className={'card' + (draft.topicId === t.id ? ' on' : '')} aria-pressed={draft.topicId === t.id}
-                onClick={() => { setDraft({ ...draft, topicId: t.id }); void ns.track('topic_picked', { topic: t.slug }); setStep('times'); }}>
-                <strong>{t.title}</strong><span>{t.description}</span>
-              </button>
-            ))}
-          </div>
+          <TopicFinder topics={topicList} recent={recent} selectedId={draft.topicId}
+            onSearch={(q, tags, results) => { if (q || tags.length) void ns.track('topic_searched', { words: q.split(/\s+/).filter(Boolean).length, tags: tags.length, results }); }}
+            onPick={(t) => { rememberTopic(t.id, 'picked'); setDraft({ ...draft, topicId: t.id }); void ns.track('topic_picked', { topic: t.slug }); setStep('times'); }} />
         </>
       )}
 
