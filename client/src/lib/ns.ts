@@ -44,7 +44,7 @@ export const DEV_LOGIN = import.meta.env.VITE_DEV_LOGIN === '1';
 
 // ---- this app's own api: product rules live here, the platform only delivers
 export interface TopicLimits { maxSlots: number; maxItems: number; itemsAvailable: number; parts: { base: number; levelSlots: number; paidSlots: number; baseItems: number; levelItems: number; paidItems: number } }
-export interface AppTopic { id: string; slug: string; title: string; description: string; sensitive: boolean; itemCount: number; repeat: boolean }
+export interface AppTopic { id: string; slug: string; title: string; description: string; sensitive: boolean; itemCount: number; repeat: boolean; tags: string[]; noteTags: string[] }
 export interface Limits { perTopic: Record<string, TopicLimits>; maxDurationDays: number; durations: { days: number; label: string }[]; platform: { maxPerDay: number; minGapMinutes: number }; topics: AppTopic[] }
 export interface AppEnrolment {
   id: string; topicId: string; topicTitle?: string; slots: Slot[]; timezone: string; startDate: string; endDate: string; position: number; nextSendAt: string | null;
@@ -54,6 +54,7 @@ export interface PublicConfig { baseItems: number; baseSlots: number; maxDuratio
 export type EnrolmentPatch = { action?: 'pause' | 'resume' | 'cancel'; slots?: Slot[]; endDate?: string; reason?: string };
 export const app = {
   publicConfig: () => api<PublicConfig>('GET', '/api/public/config'),
+  publicTopics: () => api<{ topics: AppTopic[] }>('GET', '/api/public/topics').then((r) => r.topics),
   limits: () => api<Limits>('GET', '/api/me/limits'),
   enrolments: () => api<{ enrolments: AppEnrolment[] }>('GET', '/api/enrolments').then((r) => r.enrolments),
   createEnrolment: (b: { topicId: string; slots: Slot[]; timezone: string; endDate: string; startDate?: string; loop?: boolean }) => api<AppEnrolment>('POST', '/api/enrolments', b),

@@ -155,3 +155,12 @@ button.tag { cursor: pointer; } .tag .link { color: inherit; text-decoration: no
 .bulk-bar input { width: 140px; }
 .nowrap { white-space: nowrap; }
 .notes-table td:nth-child(3) { min-width: 280px; }
+/* G13: topic search for people */
+.finder-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; } .finder-bar .grow { flex: 1 1 240px; margin: 0; } .finder-bar .field { margin: 0; }
+.finder-bar input[type='search'] { font-size: 17px; }
+.finder-tags { margin: 10px 0 2px; } .chip.small { font-size: 14px; padding: 4px 11px; }
+.finder-past { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.card .tags { margin-top: 4px; } .card .tag { font-size: 12.5px; } .card .tag.hit { background: var(--accent); color: var(--accent-ink); }
+.card em { color: var(--muted); font-style: normal; }
+.chip.small { min-height: 34px; }
+.card.wide { cursor: default; grid-column: 1 / -1; } .card.wide:hover { border-color: var(--line); } .finder.compact .cards { margin: 8px 0; }

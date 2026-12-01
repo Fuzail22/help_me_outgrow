@@ -4,6 +4,7 @@ import type { PlatformTopic, Slot } from './platform.js';
 import { getSettings } from './settings.js';
 import { HttpError } from './http.js';
 import { audienceCheck } from './audience.js';
+import { noteTags, topicTags } from './tags.js';
 
 const DAY_MS = 86400000;
 
@@ -61,6 +62,19 @@ export async function topicsFor(ctx: Ctx, user: User) {
   return all.filter((t) => t.status === 'active' && t.slug !== JOURNAL_TOPIC_SLUG && (mine.has(t._id) || (t.visibility === 'public' && !t.retiredAt && inAudience(t._id))));
 }
 export const JOURNAL_TOPIC_SLUG = 'journal-prompts';
+
+/** G13: what someone not signed in may see: public, unretired topics whose audience is everyone. */
+export async function publicTopicsList(ctx: Ctx) {
+  const [all, inAudience] = await Promise.all([ctx.platform.topics(), audienceCheck(ctx, '')]);
+  return all.filter((t) => t.status === 'active' && t.slug !== JOURNAL_TOPIC_SLUG && t.visibility === 'public' && !t.retiredAt && inAudience(t._id));
+}
+
+/** How a topic is shown to people: with its tags and the tags on its notes, so search can find it by either (G13). */
+export async function topicViews(ctx: Ctx, topics: PlatformTopic[]) {
+  const ids = topics.map((t) => t._id);
+  const [tags, notes] = await Promise.all([topicTags(ctx, ids), noteTags(ctx, ids)]);
+  return topics.map((t) => ({ id: t._id, slug: t.slug, title: t.title, description: t.description, sensitive: t.sensitive, itemCount: t.itemCount, repeat: t.repeat, tags: tags(t._id), noteTags: notes.topic(t._id) }));
+}
 
 /** How many notes a schedule asks for: every slot on every date from start to end (inclusive). */
 export function notesNeeded(slots: Slot[], startDate: string, endDate: string) {
