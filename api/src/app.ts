@@ -11,6 +11,7 @@ import { ownTopicRoutes, topicAdminRoutes } from './routes/topics.js';
 import { orderAdminRoutes, upgradeRoutes } from './routes/upgrade.js';
 import { journalAdminRoutes, journalRoutes } from './routes/journal.js';
 import { groupAdminRoutes } from './routes/groups.js';
+import { tagAdminRoutes } from './tags.js';
 
 export function createApp(ctx: Ctx, opts: { extra?: (api: express.Router) => void } = {}) {
   const { config } = ctx;
@@ -50,7 +51,7 @@ export function createApp(ctx: Ctx, opts: { extra?: (api: express.Router) => voi
   ownTopicRoutes(ctx, api);
   upgradeRoutes(ctx, api);
   journalRoutes(ctx, api);
-  adminRoutes(ctx, api, [proofAdminRoutes(ctx), topicAdminRoutes(ctx), orderAdminRoutes(ctx), journalAdminRoutes(ctx), groupAdminRoutes(ctx)]);
+  adminRoutes(ctx, api, [proofAdminRoutes(ctx), topicAdminRoutes(ctx), orderAdminRoutes(ctx), journalAdminRoutes(ctx), groupAdminRoutes(ctx), tagAdminRoutes(ctx)]);
   opts.extra?.(api);
   app.use(api);
 

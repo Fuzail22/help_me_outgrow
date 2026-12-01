@@ -33,15 +33,15 @@ test('an editor finds a near-duplicate note, removes it after confirming, and ca
 
   await page.getByRole('link', { name: 'Quiet evenings' }).click();
   await page.getByText('3 notes').waitFor();
-  await page.getByLabel(/Show likely duplicates only \(2\)/).check();
-  const items = page.locator('ol.own-lines > li');
+  await page.getByLabel(/Likely duplicates \(2\)/).check();
+  const items = page.locator('table.notes-table tbody tr');
   assert.equal(await items.count(), 2); // both copies are shown, so the editor picks which one goes
   assert.match(await items.nth(0).innerText(), /like note 3/);
 
   page.once('dialog', (d) => { assert.match(d.message(), /Nobody's place in the course moves/); return d.accept(); });
   await items.nth(1).getByRole('button', { name: 'Remove' }).click();
   await page.getByText('2 notes (1 removed)').waitFor();
-  await page.getByLabel(/Show likely duplicates only/).uncheck();
+  await page.getByLabel(/Likely duplicates/).uncheck();
   assert.match(await items.nth(2).innerText(), /removed/);
   await items.nth(2).getByRole('button', { name: 'Restore' }).click();
   await page.getByText('3 notes', { exact: false }).waitFor();
