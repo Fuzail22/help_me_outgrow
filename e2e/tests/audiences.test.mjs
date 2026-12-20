@@ -48,7 +48,7 @@ test('a topic shown only to a group: members see it, everyone else does not, and
   assert.ok(!(await topicTitles(ravi.page)).includes('Loss'), 'someone outside the group does not');
 
   // The picker itself (not just the api): the member sees the topic, the outsider and a signed-out visitor do not.
-  const cards = async (pg) => { await pg.goto(APP + '/start'); await pg.getByRole('searchbox', { name: 'Search topics' }).waitFor(); await pg.locator('.cards .card').first().waitFor(); return pg.locator('.cards .card strong').allTextContents(); };
+  const cards = async (pg) => { await pg.goto(APP + '/start'); await pg.getByRole('searchbox', { name: 'Search topics' }).waitFor(); await pg.locator('.finder .cards .card').first().waitFor(); return pg.locator('.finder .cards .card strong').allTextContents(); };
   assert.ok((await cards(asha.page)).includes('Loss'), 'the member sees it in the picker');
   assert.ok(!(await cards(ravi.page)).includes('Loss'), 'the outsider does not');
   const anon = await browser.newContext({ viewport: { width: 1200, height: 900 } }); const anonPage = await anon.newPage();
@@ -67,16 +67,16 @@ test('topic search on the picker filters the cards, says so when nothing matches
   const { context, page, errors } = await signedIn('Searcher', '/admin');
   await page.getByText('This account is not an admin').waitFor(); await page.goto(APP + '/start');
   const search = page.getByRole('searchbox', { name: 'Search topics' });
-  await search.waitFor(); await page.locator('.cards .card').first().waitFor();
-  const all = await page.locator('.cards .card strong').allTextContents();
+  await search.waitFor(); await page.locator('.finder .cards .card').first().waitFor();
+  const all = await page.locator('.finder .cards .card strong').allTextContents();
   assert.ok(all.length > 1, 'several topics to search');
   await search.fill(all[0].slice(0, 4).toLowerCase());
-  assert.ok((await page.locator('.cards .card strong').allTextContents()).includes(all[0]));
+  assert.ok((await page.locator('.finder .cards .card strong').allTextContents()).includes(all[0]));
   await search.fill('zzzz-no-such-topic');
-  await page.getByText('No topics match').waitFor();
-  assert.equal(await page.locator('.cards .card').count(), 0);
+  await page.getByText(/No topic matches/).waitFor();
+  assert.equal(await page.locator('.finder .cards .card').count(), 0);
   await search.fill('');
-  assert.equal(await page.locator('.cards .card').count(), all.length);
+  assert.equal(await page.locator('.finder .cards .card').count(), all.length);
   assert.deepEqual(errors, []);
   await context.close();
 });

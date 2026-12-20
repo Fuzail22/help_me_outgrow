@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Config, Enrolment } from '@notification-service/sdk';
-import { app, ns, type PublicConfig } from '../lib/ns';
+import { app, ns, type AppTopic, type PublicConfig } from '../lib/ns';
+import { TopicFinder } from '../components/TopicFinder';
+import { mergeRecent, rememberTopic } from '../lib/search';
+import { track } from '../lib/insights';
+import { Suggestions } from '../components/Personalise';
+import { useSearchParams } from 'react-router-dom';
 import { NotEnough, type NotEnoughInfo } from '../components/NotEnough';
 import { useSession } from '../lib/session';
 import { SignIn } from '../components/SignIn';
@@ -35,23 +40,24 @@ export function Onboard() {
   const [interest, setInterest] = useState(false);
   const [pub, setPub] = useState<PublicConfig | null>(null);
   const [short, setShort] = useState<NotEnoughInfo | null>(null);
-  // Signed in: the topics this person may follow (their own VAVP3 topics included), from our api.
-  const [mine, setMine] = useState<Config['topics'] | null>(null);
-  // Signed out: the topics open to everyone (not the platform's raw list, which ignores who a topic is shown to).
-  const [open, setOpen] = useState<Config['topics'] | null>(null);
-  const [query, setQuery] = useState('');
-  const toTopics = (ts: { id: string; slug: string; title: string; description: string; itemCount: number; sensitive: boolean }[]) => ts.map((t) => ({ id: t.id, slug: t.slug, title: t.title, description: t.description, itemCount: t.itemCount, sensitive: t.sensitive }));
+  // Signed in: the topics this person may follow (their own VAVP3 topics included), from our api. Signed out: the topics
+  // open to everyone (not the platform's raw list, which ignores who a topic is shown to). Both carry tags (G13).
+  const [mine, setMine] = useState<AppTopic[] | null>(null);
+  const [open, setOpen] = useState<AppTopic[] | null>(null);
+  const [followed, setFollowed] = useState<{ topicId: string; startDate: string }[]>([]);
   useEffect(() => {
-    if (user) { setMine(null); app.limits().then((l) => setMine(toTopics(l.topics))).catch(() => setLoadError(true)); }
-    else { setMine(null); app.publicTopics().then((t) => setOpen(toTopics(t))).catch(() => setLoadError(true)); }
+    if (user) { setMine(null); app.limits().then((l) => setMine(l.topics)).catch(() => setLoadError(true)); app.enrolments().then(setFollowed).catch(() => undefined); }
+    else { setMine(null); app.publicTopics().then(setOpen).catch(() => setLoadError(true)); }
   }, [user]);
+  const recent = useMemo(() => mergeRecent(followed), [followed, draft.topicId]);
 
-  useEffect(() => { ns.getConfig().then(setConfig).catch(() => setLoadError(true)); app.publicConfig().then(setPub).catch(() => undefined); void ns.track('onboard_start'); }, []);
+  useEffect(() => {
+    ns.getConfig().then(setConfig).catch(() => setLoadError(true)); app.publicConfig().then(setPub).catch(() => undefined); void ns.track('onboard_start');
+  }, []);
   useEffect(() => { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); }, [draft]);
 
   const topicList = (user ? mine : open) ?? [];
   const topicsReady = (user ? mine : open) !== null;
-  const shown = useMemo(() => { const q = query.trim().toLowerCase(); return q ? topicList.filter((t) => `${t.title} ${t.description}`.toLowerCase().includes(q)) : topicList; }, [topicList, query]);
   const topic = useMemo(() => topicList.find((t) => t.id === draft.topicId) ?? null, [topicList, draft.topicId]);
   const slots = toSlots(draft.days, draft.times);
   // An end date chosen to fit a short topic wins over the duration chips.
@@ -72,6 +78,19 @@ export function Onboard() {
   const support = ns.detectSupport();
 
   const afterSignIn = () => setStep('permission');
+  function pickTopic(t: { id: string; slug: string }) {
+    rememberTopic(t.id, 'picked'); track({ type: 'pick', topicId: t.id });
+    setDraft({ ...draft, topicId: t.id }); void ns.track('topic_picked', { topic: t.slug }); setStep('times');
+  }
+  // /start?topic=<id> (a suggestion on My notes): that topic, straight to the times.
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    const id = params.get('topic');
+    if (!id || !topicList.length) return;
+    const t = topicList.find((x) => x.id === id);
+    setParams((p) => { p.delete('topic'); return p; }, { replace: true });
+    if (t) pickTopic(t);
+  }, [params, topicList.length]);
 
   async function turnOn() {
     setBusy(true); setProblem(null);
@@ -97,6 +116,7 @@ export function Onboard() {
         throw e;
       }
       sessionStorage.removeItem(DRAFT_KEY);
+      track({ type: 'follow', topicId: draft.topicId! });
       setStep('done');
     } catch (e: any) {
       setProblem({ kind: 'error', message: e?.message });
@@ -118,19 +138,17 @@ export function Onboard() {
       {step === 'topic' && (
         <>
           <h1>What are you going through?</h1>
-          <label className="field">Search topics
-            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search topics" autoComplete="off" />
-          </label>
           {!topicsReady && <p className="muted" aria-busy="true">Loading topics…</p>}
-          {topicsReady && !shown.length && <p className="muted" role="status">{query.trim() ? `No topics match “${query.trim()}”.` : 'No topics are available to you yet.'}</p>}
-          <div className="cards">
-            {shown.map((t) => (
-              <button key={t.id} className={'card' + (draft.topicId === t.id ? ' on' : '')} aria-pressed={draft.topicId === t.id}
-                onClick={() => { setDraft({ ...draft, topicId: t.id }); void ns.track('topic_picked', { topic: t.slug }); setStep('times'); }}>
-                <strong>{t.title}</strong><span>{t.description}</span>
-              </button>
-            ))}
-          </div>
+          {topicsReady && !topicList.length && <p className="muted" role="status">No topics are available to you yet.</p>}
+          {topicsReady && topicList.length > 0 && (
+            <>
+              <Suggestions onPick={(t) => pickTopic(t)} />
+              <TopicFinder topics={topicList} recent={recent} selectedId={draft.topicId}
+                onSearch={(q, tags, results) => { if (q || tags.length) void ns.track('topic_searched', { words: q.split(/\s+/).filter(Boolean).length, tags: tags.length, results }); if (q) track({ type: 'search', words: q }); }}
+                onTag={(tag) => track({ type: 'tag', tag })}
+                onPick={(t) => pickTopic(t)} />
+            </>
+          )}
         </>
       )}
 

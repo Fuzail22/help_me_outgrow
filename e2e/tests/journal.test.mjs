@@ -20,7 +20,7 @@ test('from a received note to a journal entry; reminders arrive with Write now a
   const noteTime = at(10), reminderTime = at(120);
   await page.route('**/auth/dev', (route) => { const b = JSON.parse(route.request().postData() ?? '{}'); return route.continue({ postData: JSON.stringify({ ...b, name: 'Writer' }) }); });
   await page.goto(`${APP}/start`);
-  await page.getByRole('button', { name: /Burnt out/ }).click();
+  await page.locator('.finder').getByRole('button', { name: /Burnt out/ }).click();
   await page.getByLabel('Time 1', { exact: true }).fill(noteTime);
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('radio', { name: '1 month' }).click();

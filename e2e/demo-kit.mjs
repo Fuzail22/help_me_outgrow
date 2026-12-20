@@ -22,9 +22,13 @@ export async function startDemo({ name, width = 1280, height = 800, mobile = fal
   const opts = { viewport: { width, height }, deviceScaleFactor: 1, timezoneId: 'Asia/Kolkata', locale: 'en-IN', recordVideo: { dir, size: { width, height } }, ...(mobile ? { isMobile: true, hasTouch: true } : {}) };
   const context = await browser.newContext(opts);
   const captions = []; let t0 = null; const pages = [];
-  /** A new recorded page (each page is its own video; they are joined in order). */
-  const newPage = async (as) => {
-    const page = await context.newPage();
+  /**
+   * A new recorded page (each page is its own video; they are joined in order, so close one before the next starts).
+   * `device` (a Playwright device, e.g. a phone) records in its own browser context at its own size, shown centred.
+   */
+  const newPage = async (as, device) => {
+    const ctx = device ? await browser.newContext({ ...device, timezoneId: 'Asia/Kolkata', locale: 'en-IN', recordVideo: { dir, size: device.viewport } }) : context;
+    const page = await ctx.newPage();
     if (as) await page.route('**/auth/dev', (r) => { const b = JSON.parse(r.request().postData() ?? '{}'); return r.continue({ postData: JSON.stringify({ ...b, name: as }) }); });
     pages.push({ page, start: Date.now() }); if (t0 === null) t0 = Date.now();
     return page;
@@ -37,13 +41,14 @@ export async function startDemo({ name, width = 1280, height = 800, mobile = fal
   async function finish() {
     if (captions.length) captions.at(-1).end = (Date.now() - t0) / 1000;
     const paths = [];
-    for (const p of pages) { const v = p.page.video(); await p.page.close(); if (v) paths.push(await v.path()); }
+    for (const p of pages) { const v = p.page.video(); if (!p.page.isClosed()) await p.page.close(); if (v) paths.push(await v.path()); }
     await context.close(); await browser.close(); await stack.stop();
-    // One page usually; several are joined in the order they were opened.
+    // One page usually; several are fitted into the same frame (centred) and joined in the order they were opened.
     let raw = paths[0];
     if (paths.length > 1) {
-      const list = join(dir, 'list.txt'); writeFileSync(list, paths.map((x) => `file '${x}'`).join('\n'));
-      raw = join(dir, 'joined.webm'); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', raw]);
+      const fit = paths.map((x, i) => { const o = join(dir, `seg${i}.mp4`); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', x, '-vf', `scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:color=0xe9e3da,fps=25`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', o]); return o; });
+      const list = join(dir, 'list.txt'); writeFileSync(list, fit.map((x) => `file '${x}'`).join('\n'));
+      raw = join(dir, 'joined.mp4'); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', raw]);
     }
     const esc = (s) => s.replace(/\\/g, '\\\\').replace(/'/g, '\u2019').replace(/:/g, '\\:').replace(/,/g, '\\,').replace(/%/g, '\\%');
     const font = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';

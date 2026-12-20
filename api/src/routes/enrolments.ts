@@ -4,7 +4,7 @@ import type { Ctx } from '../context.js';
 import { h, HttpError, parse } from '../http.js';
 import { sessionUser } from '../session.js';
 import { getSettings } from '../settings.js';
-import { addDays, checkEnough, daysBetween, limitsFor, todayIn, topicsFor, JOURNAL_TOPIC_SLUG } from '../limits.js';
+import { addDays, checkEnough, daysBetween, limitsFor, publicTopicsList, todayIn, topicsFor, topicViews, JOURNAL_TOPIC_SLUG } from '../limits.js';
 import type { EnrolmentInput, PlatformAction, PlatformEnrolment } from '../platform.js';
 import type { User } from '../store/schema.js';
 
@@ -72,16 +72,15 @@ export function enrolmentRoutes(ctx: Ctx, api: Router) {
     const lim = await getSettings(ctx, 'limits');
     res.json({ baseItems: lim.baseItems, baseSlots: lim.baseLadder[0].maxSlots, maxDurationDays: lim.maxDurationDays, durations: lim.durations.filter((d) => d.days <= lim.maxDurationDays) });
   }));
-  /** Before sign-in: the topics anyone may follow. Topics shown only to chosen groups or people are left out (they appear after sign-in, for those who may see them). */
-  api.get('/api/public/topics', h(async (_req, res) => {
-    const [all, restricted] = await Promise.all([ctx.platform.topics(), ctx.store.topicAudiences.find({ mode: 'restricted' })]);
-    const hidden = new Set(restricted.map((a) => a._id));
-    res.json({ topics: all.filter((t) => t.status === 'active' && t.visibility === 'public' && !t.retiredAt && t.slug !== JOURNAL_TOPIC_SLUG && !hidden.has(t._id)).map((t) => ({ id: t._id, slug: t.slug, title: t.title, description: t.description, sensitive: t.sensitive, itemCount: t.itemCount, repeat: t.repeat })) });
-  }));
   api.get('/api/me/limits', h(async (req, res) => {
     const user = await sessionUser(ctx, req);
     const topics = await topicsFor(ctx, user);
-    res.json({ ...(await limitsFor(ctx, user, topics)), topics: topics.map((t) => ({ id: t._id, slug: t.slug, title: t.title, description: t.description, sensitive: t.sensitive, itemCount: t.itemCount, repeat: t.repeat })) });
+    res.json({ ...(await limitsFor(ctx, user, topics)), topics: await topicViews(ctx, topics) });
+  }));
+  /** Before sign-in: the topics anyone may see (audience everyone), with their tags, for the topic search. */
+  api.get('/api/public/topics', h(async (_req, res) => {
+    res.set('Cache-Control', 'public, max-age=60');
+    res.json({ topics: await topicViews(ctx, await publicTopicsList(ctx)) });
   }));
   api.get('/api/enrolments', h(async (req, res) => {
     const user = await sessionUser(ctx, req);
