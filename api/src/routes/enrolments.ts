@@ -4,7 +4,7 @@ import type { Ctx } from '../context.js';
 import { h, HttpError, parse } from '../http.js';
 import { sessionUser } from '../session.js';
 import { getSettings } from '../settings.js';
-import { addDays, checkEnough, daysBetween, limitsFor, todayIn, topicsFor } from '../limits.js';
+import { addDays, checkEnough, daysBetween, limitsFor, publicTopicsList, todayIn, topicsFor, topicViews } from '../limits.js';
 import type { EnrolmentInput, PlatformAction, PlatformEnrolment } from '../platform.js';
 import type { User } from '../store/schema.js';
 
@@ -75,7 +75,12 @@ export function enrolmentRoutes(ctx: Ctx, api: Router) {
   api.get('/api/me/limits', h(async (req, res) => {
     const user = await sessionUser(ctx, req);
     const topics = await topicsFor(ctx, user);
-    res.json({ ...(await limitsFor(ctx, user, topics)), topics: topics.map((t) => ({ id: t._id, slug: t.slug, title: t.title, description: t.description, sensitive: t.sensitive, itemCount: t.itemCount, repeat: t.repeat })) });
+    res.json({ ...(await limitsFor(ctx, user, topics)), topics: await topicViews(ctx, topics) });
+  }));
+  /** Before sign-in: the topics anyone may see (audience everyone), with their tags, for the topic search. */
+  api.get('/api/public/topics', h(async (_req, res) => {
+    res.set('Cache-Control', 'public, max-age=60');
+    res.json({ topics: await topicViews(ctx, await publicTopicsList(ctx)) });
   }));
   api.get('/api/enrolments', h(async (req, res) => {
     const user = await sessionUser(ctx, req);

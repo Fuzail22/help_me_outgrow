@@ -4,6 +4,8 @@ import { app, type AppEnrolment, type Limits } from '../lib/ns';
 import { useSession } from '../lib/session';
 import { SignIn } from '../components/SignIn';
 import { describeSchedule, formatDate } from '../lib/time';
+import { TopicFinder } from '../components/TopicFinder';
+import { mergeRecent, rememberTopic } from '../lib/search';
 
 /** G6: reached from the "Choose what's next" button in the last days of a course (or from My notes). */
 export function Next() {
@@ -13,12 +15,13 @@ export function Next() {
   const [e, setE] = useState<AppEnrolment | null | undefined>(undefined);
   const [limits, setLimits] = useState<Limits | null>(null);
   const [topicId, setTopicId] = useState('');
+  const [followed, setFollowed] = useState<AppEnrolment[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
-    Promise.all([app.enrolments(), app.limits()]).then(([list, lim]) => { setE(list.find((x) => x.id === id) ?? null); setLimits(lim); }).catch(() => setE(null));
+    Promise.all([app.enrolments(), app.limits()]).then(([list, lim]) => { setE(list.find((x) => x.id === id) ?? null); setFollowed(list); setLimits(lim); }).catch(() => setE(null));
   }, [user, id]);
 
   if (user === undefined) return <p className="muted" aria-busy="true">Loading…</p>;
@@ -50,15 +53,10 @@ export function Next() {
           {canExtend ? (<><span>You have {tl!.maxItems - (e.maxItems ?? 0)} more notes unlocked for this topic.</span><button className="btn primary" disabled={busy} onClick={() => choose('extend')}>Add them</button></>)
             : (<><span>Unlock more notes by helping the app grow, or add them on the upgrade page.</span><Link className="btn secondary" to="/growth">How to unlock</Link></>)}
         </div>
-        <div className="card">
+        <div className="card wide">
           <strong>Start a new course</strong>
-          <label className="field">Topic
-            <select value={topicId} onChange={(ev) => setTopicId(ev.target.value)}>
-              <option value="">Choose a topic</option>
-              {others.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
-            </select>
-          </label>
-          <button className="btn primary" disabled={busy || !topicId} onClick={() => choose('new')}>Start</button>
+          <TopicFinder compact topics={others} recent={mergeRecent(followed)} selectedId={topicId} onPick={(t) => { rememberTopic(t.id, 'picked'); setTopicId(t.id); }} />
+          <button className="btn primary" disabled={busy || !topicId} onClick={() => choose('new')}>{topicId ? `Start “${others.find((t) => t.id === topicId)?.title}”` : 'Choose a topic above'}</button>
         </div>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
