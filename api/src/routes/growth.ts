@@ -11,7 +11,7 @@ import type { AdminRole } from '../store/schema.js';
 import type { RequestHandler } from 'express';
 
 export function growthRoutes(ctx: Ctx, api: Router) {
-  api.get('/api/growth', h(async (req, res) => { res.json(await growthView(ctx, await sessionUser(ctx, req))); }));
+  api.get('/api/growth', h(async (req, res) => { res.json(await growthView(ctx, await sessionUser(ctx, req), { fresh: req.query.fresh === '1' })); }));
   api.post('/api/growth/celebrated', h(async (req, res) => {
     const user = await sessionUser(ctx, req);
     const { levels } = parse(z.object({ levels: z.array(z.number().int().min(1)).max(50) }), req.body);

@@ -8,7 +8,8 @@ export interface Growth {
   referral: { code: string; url: string }; proofs: { id: string; status: string; createdAt: string }[]; supportEmail: string;
 }
 export const growth = {
-  get: () => api<Growth>('GET', '/api/growth'),
+  /** `fresh`: the Grow page asks for ratings read now, so a level reached a moment ago shows at once. */
+  get: (fresh = false) => api<Growth>('GET', `/api/growth${fresh ? '?fresh=1' : ''}`),
   celebrated: (levels: number[]) => api<null>('POST', '/api/growth/celebrated', { levels }),
   pick: (level: number, vavp: Vavp, topicId?: string | null) => api<Growth>('POST', '/api/growth/pick', { level, vavp, topicId: topicId ?? null }),
   proof: (note: string) => api<{ id: string }>('POST', '/api/growth/proofs', { note }),

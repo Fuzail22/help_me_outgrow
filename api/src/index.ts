@@ -41,18 +41,22 @@ const env = z.object({
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
   /** Local development and tests only: a fake checkout page instead of a provider. */
   PAYMENTS_MOCK: z.enum(['0', '1']).optional(),
+  /** Browser tests only: POST /__dev/clock moves this api's clock forward (expiry, renewal reminders). */
+  DEV_CLOCK: z.enum(['0', '1']).optional(),
 }).parse(process.env);
 if (env.PAYMENTS_MOCK === '1' && env.NODE_ENV === 'production') throw new Error('PAYMENTS_MOCK must not be enabled in production');
 const devLogin = env.DEV_LOGIN === '1';
 // The dev login is a password-less sign-in: explicit '1' only, never in production, never next to a real database.
 if (devLogin && (env.NODE_ENV === 'production' || env.MONGO_URI)) throw new Error('DEV_LOGIN must not be enabled in production or with MONGO_URI');
 if (!env.GOOGLE_CLIENT_ID && !env.ZOHO_CLIENT_ID && !devLogin) throw new Error('Set GOOGLE_CLIENT_ID or ZOHO_CLIENT_ID (or DEV_LOGIN=1 for local development)');
+if (env.DEV_CLOCK === '1' && (env.NODE_ENV === 'production' || env.MONGO_URI || !devLogin)) throw new Error('DEV_CLOCK is for local tests only (needs DEV_LOGIN, no MONGO_URI, not production)');
+let clockOffsetMs = 0;
 if (env.NODE_ENV === 'production' && !env.JOURNAL_KEY) throw new Error('JOURNAL_KEY is required in production');
 
 const google = new OAuth2Client();
 const store = env.MONGO_URI ? await createMongoStore(env.MONGO_URI) : createMemoryStore({ file: env.STORE_FILE ?? env.USERS_FILE });
 const ctx = {
-  store, now: () => new Date(), log: (l: Record<string, unknown>) => console.log(JSON.stringify({ t: new Date().toISOString(), ...l })),
+  store, now: () => new Date(Date.now() + clockOffsetMs), log: (l: Record<string, unknown>) => console.log(JSON.stringify({ t: new Date().toISOString(), ...l })),
   platform: createPlatform({ url: env.PLATFORM_API_URL, secretKey: env.PLATFORM_SECRET_KEY }),
   payments: createPayments({
     razorpay: env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET ? { keyId: env.RAZORPAY_KEY_ID, keySecret: env.RAZORPAY_KEY_SECRET, webhookSecret: env.RAZORPAY_WEBHOOK_SECRET ?? null } : null,
@@ -78,5 +82,12 @@ const ctx = {
 } as Ctx;
 const zoho = createZohoSignIn(() => ctx.config.zoho, { now: () => new Date() });
 ctx.zohoSignIn = async (input) => { const z = await zoho(input); return { sub: z.sub, email: z.email, name: z.name ?? z.email.split('@')[0], emailVerified: z.emailVerified }; };
-const app = createApp(ctx);
+const app = createApp(ctx, env.DEV_CLOCK === '1' ? {
+  extra: (api) => api.post('/__dev/clock', (req, res) => {
+    const days = Number(req.query.days ?? 0);
+    if (!Number.isFinite(days) || days < 0 || days > 3660) return res.status(422).json({ error: { code: 'validation_failed', message: 'days: 0 to 3660' } });
+    clockOffsetMs = days * 86400000;
+    res.json({ now: ctx.now().toISOString(), offsetDays: days });
+  }),
+} : {});
 app.listen(env.PORT, () => console.log(JSON.stringify({ msg: 'listening', port: env.PORT, devLogin })));
