@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Config, Enrolment } from '@notification-service/sdk';
-import { app, ns, type AppTopic, type PublicConfig } from '../lib/ns';
+import { app, ns, type AppTopic, type Limits, type PublicConfig } from '../lib/ns';
 import { TopicFinder } from '../components/TopicFinder';
 import { mergeRecent, rememberTopic } from '../lib/search';
 import { track } from '../lib/insights';
@@ -43,10 +43,12 @@ export function Onboard() {
   // Signed in: the topics this person may follow (their own VAVP3 topics included), from our api. Signed out: the topics
   // open to everyone (not the platform's raw list, which ignores who a topic is shown to). Both carry tags (G13).
   const [mine, setMine] = useState<AppTopic[] | null>(null);
+  // Signed in: their own allowance per topic (levels, purchases, admin grants), not the base one everyone starts with.
+  const [lim, setLim] = useState<Limits | null>(null);
   const [open, setOpen] = useState<AppTopic[] | null>(null);
   const [followed, setFollowed] = useState<{ topicId: string; startDate: string }[]>([]);
   useEffect(() => {
-    if (user) { setMine(null); app.limits().then((l) => setMine(l.topics)).catch(() => setLoadError(true)); app.enrolments().then(setFollowed).catch(() => undefined); }
+    if (user) { setMine(null); app.limits().then((l) => { setLim(l); setMine(l.topics); }).catch(() => setLoadError(true)); app.enrolments().then(setFollowed).catch(() => undefined); }
     else { setMine(null); app.publicTopics().then(setOpen).catch(() => setLoadError(true)); }
   }, [user]);
   const recent = useMemo(() => mergeRecent(followed), [followed, draft.topicId]);
@@ -63,12 +65,13 @@ export function Onboard() {
   // An end date chosen to fit a short topic wins over the duration chips.
   const endDate = draft.endDate ?? endDateFor(draft.timezone, draft.durationDays);
   const durations = pub?.durations ?? DURATIONS;
-  const maxTimes = pub?.baseSlots ?? config?.limits.maxSlots ?? 3;
+  const mineFor = (id: string | null | undefined) => (id ? lim?.perTopic[id] : undefined);
+  const maxTimes = mineFor(topic?.id)?.maxSlots ?? pub?.baseSlots ?? config?.limits.maxSlots ?? 3;
   // The owner's rule: no schedule that needs more notes than the topic has (unless it loops). Checked again on the server.
   const fits = (d: Draft, t = topic) => {
     if (!t || d.loop) return null;
     const start = todayIn(d.timezone); const end = d.endDate ?? endDateFor(d.timezone, d.durationDays); const sl = toSlots(d.days, d.times);
-    const available = Math.min(t.itemCount, pub?.baseItems ?? 90); const needed = notesNeeded(sl, start, end);
+    const available = Math.min(t.itemCount, mineFor(t.id)?.maxItems ?? pub?.baseItems ?? 90); const needed = notesNeeded(sl, start, end);
     if (needed <= available) return null;
     const perDayTimes = d.times.length; let fewer = perDayTimes;
     while (fewer > 1 && Math.ceil((needed / perDayTimes) * fewer) > available) fewer--;

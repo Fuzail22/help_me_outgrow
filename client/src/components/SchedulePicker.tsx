@@ -2,6 +2,12 @@ import { DAYS } from '../lib/time';
 
 interface Props { days: number[]; times: string[]; maxTimes: number; onChange: (v: { days: number[]; times: string[] }) => void }
 
+/** A time not chosen yet: the usual ones first, then the first free hour (so a 4th, 5th… time is never a duplicate). */
+export function nextTime(times: string[]) {
+  const usual = ['13:00', '21:00', '18:00', '10:00', '15:00', '19:30', '07:00', '12:00', '16:30', '20:00'];
+  return usual.find((t) => !times.includes(t)) ?? Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`).find((t) => !times.includes(t)) ?? '12:00';
+}
+
 /** Which days, and up to `maxTimes` times of day. */
 export function SchedulePicker({ days, times, maxTimes, onChange }: Props) {
   const toggle = (d: number) => onChange({ days: days.includes(d) ? days.filter((x) => x !== d) : [...days, d].sort(), times });
@@ -27,7 +33,7 @@ export function SchedulePicker({ days, times, maxTimes, onChange }: Props) {
             </div>
           ))}
           {times.length < maxTimes && (
-            <button type="button" className="link" onClick={() => onChange({ days, times: [...times, ['13:00', '21:00', '18:00'].find((t) => !times.includes(t)) ?? '12:00'] })}>+ Add another time</button>
+            <button type="button" className="link" onClick={() => onChange({ days, times: [...times, nextTime(times)] })}>+ Add another time</button>
           )}
         </div>
         {duplicate && <p className="error" role="alert">Two times are the same. Change one of them.</p>}

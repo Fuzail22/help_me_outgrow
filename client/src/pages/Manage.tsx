@@ -40,6 +40,9 @@ function EnrolmentCard({ e, maxTimes, onChanged }: { e: Enrolment; maxTimes: num
       </div>
       <p>{describeSchedule(e.slots)} <span className="muted">· until {formatDate(e.endDate)}</span></p>
       {e.status === 'active' && e.nextSendAt && <p className="muted small">Next note: {formatWhen(e.nextSendAt, e.timezone)} · {e.sentCount || e.position} sent so far{e.maxItems && !e.loop ? ` of ${Math.min(e.maxItems, e.itemsAvailable)}` : ''}</p>}
+      {isLive && maxTimes > new Set(e.slots.map((s) => s.time)).size && mode === 'view' && (
+        <p className="callout" role="status">You can have up to <strong>{maxTimes}</strong> notes a day on this topic now. <button className="link" onClick={() => { setSched(fromSlots(e.slots)); setMode('edit'); }}>Add a time</button></p>
+      )}
       {ending && e.status !== 'cancelled' && <p className="callout"><Link to={`/next/${e.id}`}>{e.status === 'completed' ? 'Finished. Choose what’s next' : 'About to end. Choose what’s next'}</Link></p>}
       {mode === 'view' && isLive && (
         <div className="actions left">

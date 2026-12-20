@@ -106,16 +106,16 @@ export function Upgrade() {
 export function UpgradeDone() {
   const [params] = useSearchParams();
   const id = params.get('order');
-  const [o, setO] = useState<{ status: string; termMonths: number | null } | null>(null);
+  const [o, setO] = useState<{ status: string; termMonths: number | null; product?: string } | null>(null);
   useEffect(() => {
     if (!id) return;
     let n = 0; let stop = false;
-    const poll = async () => { const r = await api<{ status: string; termMonths: number | null }>('GET', `/api/upgrade/orders/${id}`).catch(() => null); if (stop) return; setO(r); if (r?.status === 'created' && n++ < 20) setTimeout(poll, 1500); };
+    const poll = async () => { const r = await api<{ status: string; termMonths: number | null; product?: string }>('GET', `/api/upgrade/orders/${id}`).catch(() => null); if (stop) return; setO(r); if (r?.status === 'created' && n++ < 20) setTimeout(poll, 1500); };
     void poll(); return () => { stop = true; };
   }, [id]);
   if (params.get('cancelled')) return <section><h1>Payment cancelled</h1><p>Nothing was charged. <Link to="/upgrade">Back to upgrade</Link></p></section>;
   if (!o) return <p className="muted" aria-busy="true">Checking your payment…</p>;
-  if (o.status === 'paid') return <section><h1>Thank you</h1><p>It is unlocked{o.termMonths ? ` for ${term(o.termMonths)}` : ''}. <Link to="/manage">Go to my notes</Link></p></section>;
+  if (o.status === 'paid') return <section><h1>Thank you</h1><p>It is unlocked{o.termMonths ? ` for ${term(o.termMonths)}` : ''} and works straight away. <Link to="/manage">Go to my notes</Link>{o.product?.startsWith('vavp1') ? <> to add a time to a course on this topic, or <Link to="/start">start a new one</Link>.</> : '.'}</p></section>;
   if (o.status === 'failed') return <section><h1>The payment did not go through</h1><p>Nothing was unlocked. <Link to="/upgrade">Try again</Link></p></section>;
   return <section><h1>Waiting for the payment</h1><p>This can take a minute. You can leave this page; it unlocks as soon as the payment is confirmed.</p></section>;
 }
