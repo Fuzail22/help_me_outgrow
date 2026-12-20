@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { IosGuide } from '../components/IosGuide';
 import { RECONNECTED, rememberDeviceStopped } from '../components/Reconnect';
 import { needsHomeScreen } from '../lib/ios';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { PersonaliseSwitch, Suggestions } from '../components/Personalise';
 import type { Me } from '@notification-service/sdk';
 import { api, app, auth, ns, type AppEnrolment as Enrolment, type EnrolmentPatch, type Limits } from '../lib/ns';
 import { useSession } from '../lib/session';
@@ -79,6 +80,7 @@ function EnrolmentCard({ e, maxTimes, onChanged }: { e: Enrolment; maxTimes: num
 export function Manage() {
   const { user, setUser } = useSession();
   const [params] = useSearchParams();
+  const navigate = useNavigate();
   const [me, setMe] = useState<Me | null>(null);
   const [enrolments, setEnrolments] = useState<Enrolment[] | null>(null);
   const [limits, setLimits] = useState<Limits | null>(null);
@@ -168,11 +170,13 @@ export function Manage() {
           {live.length === 0 && <p>You have no notes scheduled right now.</p>}
           <ul className="enrolments">{live.map((e) => <EnrolmentCard key={e.id} e={e} maxTimes={limits?.perTopic[e.topicId]?.maxSlots ?? me?.maxSlots ?? 3} onChanged={load} />)}</ul>
           <Link className="btn secondary" to="/start">Add a topic</Link>
+          <Suggestions title="You might also like" refresh={enrolments?.length ?? 0} onPick={(t) => navigate(`/start?topic=${t.id}`)} />
           {past.length > 0 && (<><h2>Earlier</h2><ul className="enrolments">{past.map((e) => <EnrolmentCard key={e.id} e={e} maxTimes={3} onChanged={load} />)}</ul></>)}
         </>
       )}
 
       <h2>This device and your data</h2>
+      <PersonaliseSwitch />
       <div className="actions left wrap">
         {device === 'on' && <button className="btn secondary" disabled={busy} onClick={turnOff}>Stop notes on this device</button>}
         {device === 'off' && live.length === 0 && <button className="btn secondary" disabled={busy} onClick={turnOn}>Turn on notifications</button>}
