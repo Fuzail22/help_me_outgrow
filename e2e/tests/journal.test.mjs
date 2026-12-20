@@ -15,10 +15,13 @@ test('from a received note to a journal entry; reminders arrive with Write now a
   const page = await context.newPage();
   const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
   const push = await wirePush(context, page, stack);
+  // Times relative to now (Kolkata), so the first note comes before the reminder whatever time the test runs.
+  const at = (mins) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(Date.now() + mins * 60_000));
+  const noteTime = at(10), reminderTime = at(120);
   await page.route('**/auth/dev', (route) => { const b = JSON.parse(route.request().postData() ?? '{}'); return route.continue({ postData: JSON.stringify({ ...b, name: 'Writer' }) }); });
   await page.goto(`${APP}/start`);
   await page.getByRole('button', { name: /Burnt out/ }).click();
-  await page.getByLabel('Time 1', { exact: true }).fill('07:00');
+  await page.getByLabel('Time 1', { exact: true }).fill(noteTime);
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('radio', { name: '1 month' }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
@@ -42,9 +45,9 @@ test('from a received note to a journal entry; reminders arrive with Write now a
 
   await page.locator('summary', { hasText: 'Reminders' }).click();
   await page.getByRole('radio', { name: 'At my own times' }).click();
-  await page.locator('.journal-more').getByLabel('Time 1', { exact: true }).fill('21:30');
+  await page.locator('.journal-more').getByLabel('Time 1', { exact: true }).fill(reminderTime);
   await page.getByRole('button', { name: 'Save reminders' }).click();
-  await page.getByText(/Now: Every day at 9:30/i).waitFor();
+  await page.getByText(/Now: Every day at /i).waitFor();
   const list = await page.evaluate(() => fetch('/api/journal/reminder').then((r) => r.json()));
   assert.equal(list.mode, 'own');
   const all = await page.evaluate(() => fetch('/api/enrolments').then((r) => r.json()));

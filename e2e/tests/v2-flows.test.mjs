@@ -59,9 +59,12 @@ test('the last days of a course say so in the note, and "Choose what\'s next" le
   const created = v.page.waitForResponse((r) => r.url().endsWith('/api/enrolments') && r.request().method() === 'POST');
   await v.page.getByRole('button', { name: 'Turn on notifications' }).click();
   const enr = await (await created).json();
-  // Five days in: three days left (inclusive), so the note carries the line and the button.
-  const fifth = new Date(new Date(enr.nextSendAt).getTime() + 4 * 86400000).toISOString();
-  for (let d = 0; d < 5; d++) await stack.tick(new Date(new Date(enr.nextSendAt).getTime() + d * 86400000).toISOString());
+  // Three days left (inclusive of the end date): tick every day from the first note up to two days before the end.
+  // The first note is today or tomorrow depending on the time the test runs, so count from the dates, not from a fixed five days.
+  const ist = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date(iso));
+  const dayNo = (d) => Date.parse(d + 'T00:00:00Z') / 86400000;
+  const lastTickDay = dayNo(enr.endDate) - 2 - dayNo(ist(enr.nextSendAt));
+  for (let d = 0; d <= lastTickDay; d++) await stack.tick(new Date(new Date(enr.nextSendAt).getTime() + d * 86400000).toISOString());
   const msgs = await v.push.deliverPending(APP);
   const last = JSON.parse(msgs.at(-1).payload);
   assert.match(last.body, /Notifications are about to end, choose what's next — 3 days left$/);
@@ -69,7 +72,6 @@ test('the last days of a course say so in the note, and "Choose what\'s next" le
   assert.equal(last.actionKinds.next.url, `${APP}/next/${enr.id}`);
   const shown = await poll(async () => (await shownNotifications(v.context)).find((n) => n.tag === `enr:${enr.id}`));
   assert.ok(shown, 'one notification per course (tag enr:<id>)');
-  void fifth;
 
   await v.page.goto(last.actionKinds.next.url);
   await v.page.getByRole('heading', { name: 'Your notes are about to end' }).waitFor();
