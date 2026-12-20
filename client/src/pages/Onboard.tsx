@@ -4,6 +4,9 @@ import type { Config, Enrolment } from '@notification-service/sdk';
 import { app, ns, type AppTopic, type PublicConfig } from '../lib/ns';
 import { TopicFinder } from '../components/TopicFinder';
 import { mergeRecent, rememberTopic } from '../lib/search';
+import { track } from '../lib/insights';
+import { Suggestions } from '../components/Personalise';
+import { useSearchParams } from 'react-router-dom';
 import { NotEnough, type NotEnoughInfo } from '../components/NotEnough';
 import { useSession } from '../lib/session';
 import { SignIn } from '../components/SignIn';
@@ -76,6 +79,19 @@ export function Onboard() {
   const support = ns.detectSupport();
 
   const afterSignIn = () => setStep('permission');
+  function pickTopic(t: { id: string; slug: string }) {
+    rememberTopic(t.id, 'picked'); track({ type: 'pick', topicId: t.id });
+    setDraft({ ...draft, topicId: t.id }); void ns.track('topic_picked', { topic: t.slug }); setStep('times');
+  }
+  // /start?topic=<id> (a suggestion on My notes): that topic, straight to the times.
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    const id = params.get('topic');
+    if (!id || !topicList.length) return;
+    const t = topicList.find((x) => x.id === id);
+    setParams((p) => { p.delete('topic'); return p; }, { replace: true });
+    if (t) pickTopic(t);
+  }, [params, topicList.length]);
 
   async function turnOn() {
     setBusy(true); setProblem(null);
@@ -101,6 +117,7 @@ export function Onboard() {
         throw e;
       }
       sessionStorage.removeItem(DRAFT_KEY);
+      track({ type: 'follow', topicId: draft.topicId! });
       setStep('done');
     } catch (e: any) {
       setProblem({ kind: 'error', message: e?.message });
@@ -122,9 +139,11 @@ export function Onboard() {
       {step === 'topic' && (
         <>
           <h1>What are you going through?</h1>
+          <Suggestions onPick={(t) => pickTopic(t)} />
           <TopicFinder topics={topicList} recent={recent} selectedId={draft.topicId}
-            onSearch={(q, tags, results) => { if (q || tags.length) void ns.track('topic_searched', { words: q.split(/\s+/).filter(Boolean).length, tags: tags.length, results }); }}
-            onPick={(t) => { rememberTopic(t.id, 'picked'); setDraft({ ...draft, topicId: t.id }); void ns.track('topic_picked', { topic: t.slug }); setStep('times'); }} />
+            onSearch={(q, tags, results) => { if (q || tags.length) void ns.track('topic_searched', { words: q.split(/\s+/).filter(Boolean).length, tags: tags.length, results }); if (q) track({ type: 'search', words: q }); }}
+            onTag={(tag) => track({ type: 'tag', tag })}
+            onPick={(t) => pickTopic(t)} />
         </>
       )}
 

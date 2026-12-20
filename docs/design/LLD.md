@@ -303,3 +303,37 @@ words themselves, go to the platform's funnel events (`topic_searched`).
 each `{ id, slug, title, description, sensitive, itemCount, repeat, tags, noteTags }`. Onboarding uses it before
 sign-in instead of the platform's own topic list, so a restricted topic (G11) no longer shows to visitors.
 `GET /api/me/limits` topics carry the same `tags` and `noteTags`.
+
+## G14. Topic suggestions; pseudonymous visitor insights (onboarding, My notes, admin → Visitors)
+
+**Owner's decisions (1 Dec 2026)**: use what a browser exposes plus app data, only for recommendations and the
+person's benefit, never sold; notice on the first visit with an opt-out (not opt-in); admins see visitors one by one
+but only under a pseudonym.
+
+**Collected** (`client/src/lib/insights.ts`), once per browser session: language(s), time zone and offset, local hour,
+browser/system/device type and versions (User-Agent and UA Client Hints incl. model and architecture), screen and
+window size, pixel ratio, colour depth, orientation, light/dark, reduced motion, contrast, forced colours, CPU cores,
+memory, touch, connection type and data saver, installed (standalone), notification permission, cookies, Do Not
+Track, Global Privacy Control, and how they arrived (referrer host, `utm_*`, first page). Not collected: canvas, audio
+or font fingerprints (they identify a device and do not help choose a topic). **Events** (batched, 1.5 s, flushed when
+the page is hidden): `view`, `search` (the words), `tag`, `pick`, `follow`, `suggestion_shown`, `suggestion_click`.
+
+**Consent**: on by default; a notice on the first visit (OK / Turn off, link to Privacy → Topic suggestions); a switch
+there and on My notes. Off stops sending, hides suggestions, and deletes the visitor's record (and every record linked
+to the signed-in account). A browser sending Global Privacy Control starts off. Erasing the account deletes them too.
+
+**Data**: `Visitor { _id <browser's random id>; alias 'v-' + sha256 prefix; firstSeen; lastSeen; visits; userId|null;
+country; signals; topics {id: score}; tags {tag: score}; searches [≤ 20]; counts }`, indexes alias (unique), userId,
+and a TTL on lastSeen (365 days). A first-party cookie `hmo_vid` (HttpOnly, Lax, 1 year) holds the same id.
+Scores: view 1, search 1, tag 2, pick 3, follow 5, suggestion click 2; interest in a topic adds half to each of its tags
+(topic and note tags); a searched word that is already an interest tag adds 1.
+
+**Suggestions** (`GET /api/suggestions?visitorId&limit≤6`): topics the person may follow (`topicsFor`, or the public
+list), minus those they follow now. Score = own topic interest ×2 + tag interest (topic tags ×2, note tags ×1) + up to
+2 for what people with the same language or country chose + up to 1 for what everyone chose; the largest part is the
+reason shown ("Matches your interest in work", "Because you looked at …", "Chosen by people like you …").
+
+**API**: `POST /api/insights/events { visitorId, signals?, events[≤50] }` (60/min per visitor; a signed-in person is
+linked); `DELETE /api/insights/me`; admin (viewer and up) `GET /api/admin/visitors` (totals and up to 1000 rows by alias)
+and `GET /api/admin/visitors/:alias` (signals, interests, searches, what would be suggested now). Admin responses
+never carry a name, email, account id or the browser's id.

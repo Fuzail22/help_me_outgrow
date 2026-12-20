@@ -22,7 +22,7 @@ async function visitor(name) {
 test('onboarding warns when a schedule needs more notes than the topic has, and offers three ways to fit', async () => {
   const v = await visitor('Short topic');
   await v.page.goto(`${APP}/start`);
-  await v.page.getByRole('button', { name: /Burnt out/ }).click();
+  await v.page.locator('.finder').getByRole('button', { name: /Burnt out/ }).click();
   await v.page.getByLabel('Time 1', { exact: true }).fill('07:00');
   await v.page.getByRole('button', { name: '+ Add another time' }).click();
   await v.page.getByLabel('Time 2', { exact: true }).fill('20:00');
@@ -49,7 +49,7 @@ test('onboarding warns when a schedule needs more notes than the topic has, and 
 test('the last days of a course say so in the note, and "Choose what\'s next" leads to loop / extend / new course', async () => {
   const v = await visitor('Ending soon');
   await v.page.goto(`${APP}/start`);
-  await v.page.getByRole('button', { name: /Burnt out/ }).click();
+  await v.page.locator('.finder').getByRole('button', { name: /Burnt out/ }).click();
   await v.page.getByLabel('Time 1', { exact: true }).fill('07:00');
   await v.page.getByRole('button', { name: 'Continue' }).click();
   await v.page.getByRole('radio', { name: '1 week' }).click();

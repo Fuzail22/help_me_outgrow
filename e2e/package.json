@@ -9,7 +9,8 @@
     "demo:r1": "xvfb-run -a -s \"-screen 0 1280x800x24\" node demo-r1.mjs",
     "demo:iphone": "xvfb-run -a -s \"-screen 0 1280x800x24\" node demo-iphone.mjs",
     "demo:tags": "node demo-tags.mjs",
-    "demo:search": "node demo-search.mjs"
+    "demo:search": "node demo-search.mjs",
+    "demo:suggest": "node demo-suggest.mjs"
   },
   "devDependencies": {
     "playwright": "^1.50.0"

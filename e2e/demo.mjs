@@ -41,7 +41,7 @@ try {
   await pause(4000);
   say('Step 1 of 5: choose what you are going through. Four curated topics, 92 lines each.');
   await page.getByRole('link', { name: 'Choose what you need' }).click(); await pause(3000);
-  await page.getByRole('button', { name: /Burnt out/ }).click(); await pause(1200);
+  await page.locator('.finder').getByRole('button', { name: /Burnt out/ }).click(); await pause(1200);
   say('Step 2: choose days and up to three times a day.');
   await page.getByLabel('Time 1', { exact: true }).fill('07:00'); await pause(1200);
   await page.getByRole('button', { name: '+ Add another time' }).click(); await pause(600);

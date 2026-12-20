@@ -6,6 +6,7 @@ import { SignIn } from '../components/SignIn';
 import { describeSchedule, formatDate } from '../lib/time';
 import { TopicFinder } from '../components/TopicFinder';
 import { mergeRecent, rememberTopic } from '../lib/search';
+import { track } from '../lib/insights';
 
 /** G6: reached from the "Choose what's next" button in the last days of a course (or from My notes). */
 export function Next() {
@@ -55,7 +56,7 @@ export function Next() {
         </div>
         <div className="card wide">
           <strong>Start a new course</strong>
-          <TopicFinder compact topics={others} recent={mergeRecent(followed)} selectedId={topicId} onPick={(t) => { rememberTopic(t.id, 'picked'); setTopicId(t.id); }} />
+          <TopicFinder compact topics={others} recent={mergeRecent(followed)} selectedId={topicId} onPick={(t) => { rememberTopic(t.id, 'picked'); track({ type: 'pick', topicId: t.id }); setTopicId(t.id); }} />
           <button className="btn primary" disabled={busy || !topicId} onClick={() => choose('new')}>{topicId ? `Start “${others.find((t) => t.id === topicId)?.title}”` : 'Choose a topic above'}</button>
         </div>
       </div>

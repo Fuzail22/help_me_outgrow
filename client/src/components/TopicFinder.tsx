@@ -8,8 +8,8 @@ const SORTS: [Sort, string][] = [['best', 'Best match'], ['recent', 'My recent']
  * G13: search topics by name, description, tags (on the topic and on its notes), and by what this person did lately.
  * Picking a card is the same as before; everything else only narrows or orders the list.
  */
-export function TopicFinder<T extends FinderTopic>({ topics, recent, selectedId, onPick, onSearch, compact = false }: {
-  topics: T[]; recent: Map<string, Recent>; selectedId?: string | null; onPick: (t: T) => void; onSearch?: (q: string, tags: string[], results: number) => void; compact?: boolean;
+export function TopicFinder<T extends FinderTopic>({ topics, recent, selectedId, onPick, onSearch, onTag, compact = false }: {
+  topics: T[]; recent: Map<string, Recent>; selectedId?: string | null; onPick: (t: T) => void; onSearch?: (q: string, tags: string[], results: number) => void; onTag?: (tag: string) => void; compact?: boolean;
 }) {
   const [q, setQ] = useState('');
   const [tags, setTags] = useState<string[]>([]);
@@ -34,7 +34,7 @@ export function TopicFinder<T extends FinderTopic>({ topics, recent, selectedId,
     return h.sort(order[effective]);
   }, [topics, q, tags, effective, recent]);
   const done = () => { if (q.trim()) { rememberSearch(q); setPast(recentSearches()); } onSearch?.(q.trim(), tags, hits.length); };
-  const toggle = (g: string) => setTags((cur) => (cur.includes(g) ? cur.filter((x) => x !== g) : [...cur, g]));
+  const toggle = (g: string) => { if (!tags.includes(g)) onTag?.(g); setTags((cur) => (cur.includes(g) ? cur.filter((x) => x !== g) : [...cur, g])); };
   const filtering = !!q.trim() || tags.length > 0;
   const queryWords = norm(q).split(' ').filter(Boolean);
   return (
