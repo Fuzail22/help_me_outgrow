@@ -54,7 +54,7 @@ export function TopicFinder<T extends FinderTopic>({ topics, recent, selectedId,
           {topTags.map((g) => <button key={g} className={'chip small' + (tags.includes(g) ? ' on' : '')} aria-pressed={tags.includes(g)} onClick={() => toggle(g)}>{g}</button>)}
         </div>
       )}
-      <p className="small muted" role="status" aria-live="polite">{filtering ? `${hits.length} of ${topics.length} topics` : `${topics.length} topics`}{filtering && <> · <button className="link" onClick={() => { setQ(''); setTags([]); }}>Clear</button></>}</p>
+      <p className="small muted" role="status" aria-live="polite">{filtering ? `${hits.length} of ${topics.length} ${topics.length === 1 ? 'topic' : 'topics'}` : `${topics.length} ${topics.length === 1 ? 'topic' : 'topics'}`}{filtering && <> · <button className="link" onClick={() => { setQ(''); setTags([]); }}>Clear</button></>}</p>
       <div className="cards">
         {hits.map(({ topic: t, why }) => {
           const r = recent.get(t.id);

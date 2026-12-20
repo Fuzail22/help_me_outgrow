@@ -4,13 +4,14 @@ import type { Ctx } from '../context.js';
 import { h, HttpError, parse } from '../http.js';
 import { newId } from '../ids.js';
 import { audit, type AdminRequest } from '../admin/auth.js';
-import { JOURNAL_TOPIC_SLUG } from '../limits.js';
+import { JOURNAL_TOPIC_SLUG, topicsFor } from '../limits.js';
+import { groupsOnlyFor } from '../audience.js';
 import { DuplicateKeyError } from '../store/types.js';
-import type { AdminRole, Group, TopicAudience } from '../store/schema.js';
+import type { AdminRole, Group, TopicAudience, User } from '../store/schema.js';
 
 const groupName = z.string().trim().min(1).max(60); const groupDesc = z.string().trim().max(300);
-const groupBody = z.object({ name: groupName, description: groupDesc.default('') });
-const groupPatch = z.object({ name: groupName.optional(), description: groupDesc.optional() });
+const groupBody = z.object({ name: groupName, description: groupDesc.default(''), exclusive: z.boolean().default(false) });
+const groupPatch = z.object({ name: groupName.optional(), description: groupDesc.optional(), exclusive: z.boolean().optional() });
 const ids = z.array(z.string().min(1).max(64)).max(500);
 const audienceBody = z.discriminatedUnion('mode', [
   z.object({ mode: z.literal('public') }),
@@ -57,9 +58,9 @@ export function groupAdminRoutes(ctx: Ctx) {
     }));
     api.post(`${A}/groups`, need('editor'), h(async (req, res) => {
       const b = parse(groupBody, req.body); const now = ctx.now();
-      const g: Group = { _id: newId('grp_'), name: b.name, nameKey: b.name.toLowerCase(), description: b.description, createdAt: now, createdBy: who(req), updatedAt: now };
+      const g: Group = { _id: newId('grp_'), name: b.name, nameKey: b.name.toLowerCase(), description: b.description, exclusive: b.exclusive, createdAt: now, createdBy: who(req), updatedAt: now };
       await ctx.store.groups.insertOne(g).catch(sameName);
-      await audit(ctx, who(req), 'group.create', g._id, null, { name: g.name, description: g.description });
+      await audit(ctx, who(req), 'group.create', g._id, null, { name: g.name, description: g.description, exclusive: g.exclusive });
       res.status(201).json({ ...g, memberCount: 0 });
     }));
     api.get(`${A}/groups/:id`, need('editor'), h(async (req, res) => {
@@ -77,9 +78,9 @@ export function groupAdminRoutes(ctx: Ctx) {
     api.patch(`${A}/groups/:id`, need('editor'), h(async (req, res) => {
       const b = parse(groupPatch, req.body);
       const g = await group(req.params.id);
-      const set = { ...(b.name !== undefined ? { name: b.name, nameKey: b.name.toLowerCase() } : {}), ...(b.description !== undefined ? { description: b.description } : {}), updatedAt: ctx.now() };
+      const set = { ...(b.name !== undefined ? { name: b.name, nameKey: b.name.toLowerCase() } : {}), ...(b.description !== undefined ? { description: b.description } : {}), ...(b.exclusive !== undefined ? { exclusive: b.exclusive } : {}), updatedAt: ctx.now() };
       const next = await ctx.store.groups.findOneAndUpdate({ _id: g._id }, { $set: set }).catch(sameName);
-      await audit(ctx, who(req), 'group.update', g._id, { name: g.name, description: g.description }, { name: next!.name, description: next!.description });
+      await audit(ctx, who(req), 'group.update', g._id, { name: g.name, description: g.description, exclusive: !!g.exclusive }, { name: next!.name, description: next!.description, exclusive: !!next!.exclusive });
       res.json(next);
     }));
     /** Deleting a group removes its memberships and takes it out of every topic's audience (those topics stay restricted). */
@@ -116,6 +117,16 @@ export function groupAdminRoutes(ctx: Ctx) {
     }));
 
     /** `curated: false` for the journal and people's own topics, which have no audience of their own. */
+    /** G15: a person's own setting for which topics they see: follow their groups (default), groups only, or all. */
+    api.put(`${A}/users/:id/topic-scope`, need('editor'), h(async (req, res) => {
+      const { scope } = parse(z.object({ scope: z.enum(['follow', 'groups', 'all']) }), req.body);
+      const u = await ctx.store.users.findOne({ _id: req.params.id });
+      if (!u) throw new HttpError(404, 'not_found', 'No such person');
+      const before = u.topicScope ?? 'follow';
+      await ctx.store.users.updateOne({ _id: u._id }, scope === 'follow' ? { $unset: { topicScope: '' } } : { $set: { topicScope: scope } });
+      await audit(ctx, who(req), 'user.topic_scope', u.email, { scope: before }, { scope });
+      res.json(await topicView(ctx, { ...u, topicScope: scope === 'follow' ? undefined : scope }));
+    }));
     api.get(`${A}/topics/:id/audience`, need('editor'), h(async (req, res) => {
       const topic = (await ctx.platform.topics()).find((t) => t._id === req.params.id);
       if (!topic) throw new HttpError(404, 'not_found', 'Topic not found');
@@ -147,4 +158,10 @@ export function groupAdminRoutes(ctx: Ctx) {
       res.json(after);
     }));
   };
+}
+
+/** G15, for the admin: a person's setting, whether "groups only" is on and why, and the topics they can choose now. */
+export async function topicView(ctx: Ctx, u: User) {
+  const [only, topics] = await Promise.all([groupsOnlyFor(ctx, u), topicsFor(ctx, u)]);
+  return { scope: u.topicScope ?? 'follow', groupsOnly: only, topics: topics.map((t) => ({ id: t._id, title: t.title })) };
 }

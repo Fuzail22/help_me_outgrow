@@ -25,6 +25,7 @@ delivery policy (24 notifications a day per person, 15 minutes apart, 366 days a
 | Tags on topics and notes; admin tables with search, filters and sorting | admin → Topics, Tags; `api/src/tags.ts`, `client/src/admin/table.tsx` |
 | Topic search for people: words, tags, tag chips, My recent | onboarding, `/next/:id`; `client/src/components/TopicFinder.tsx` |
 | Topic suggestions from device and app data (notice + opt-out); pseudonymous visitor insights | onboarding, My notes, Privacy; admin → Visitors; `api/src/insights.ts` |
+| Only their groups' topics: a group switch and a per-person setting that hide public topics | admin → Groups, People; `topicAccess` in `api/src/audience.ts` |
 | Android app wrapper to keep notes out of Chrome's spam checks | `android/README.md` |
 
 ```
@@ -48,6 +49,7 @@ cd e2e && npm run demo:iphone # records e2e/demo-output/r5-iphone-demo.mp4 (emul
 cd e2e && npm run demo:tags   # records e2e/demo-output/g12-tags-and-tables.mp4 (headless; needs ffmpeg only)
 cd e2e && npm run demo:search # records e2e/demo-output/g13-topic-search.mp4 (phone size)
 cd e2e && npm run demo:suggest # records e2e/demo-output/g14-suggestions-and-visitors.mp4
+cd e2e && npm run demo:groups-only # records e2e/demo-output/g15-groups-only.mp4
 ```
 
 ## Going live (things only the owner can do)
