@@ -11,7 +11,13 @@ export interface User {
   deviceIds: string[];
   referralCode: string;
   referredBy?: { code: string; userId: Id; deviceId: string | null; at: Date } | null;
+  /**
+   * G15: which topics they may see. Absent: follow their groups (only their groups' topics when any of their groups is
+   * set to that). `groups`: always only topics shared with their groups or with them. `all`: never limited this way.
+   */
+  topicScope?: TopicScope;
 }
+export type TopicScope = 'groups' | 'all';
 export type AdminRole = 'owner' | 'editor' | 'support' | 'viewer';
 export interface AdminUser { _id: Id; email: string; role: AdminRole; invitedBy: string | null; createdAt: Date; lastSignInAt: Date | null }
 export interface AuditEntry { _id: Id; actor: string; action: string; target: string | null; before: unknown; after: unknown; ts: Date }
@@ -39,7 +45,8 @@ export interface JournalEntry { _id: Id; userId: Id; ts: Date; updatedAt: Date; 
 export interface JournalReminder { _id: Id /* userId */; enrolmentId: string | null; tiedTopicId: string | null; slots: { day: number; time: string }[]; timezone: string; updatedAt: Date }
 export interface Waitlist { _id: Id; email: string; country: string; at: Date }
 /** G11: a named set of people an admin can show topics to. `nameKey` is the lower-cased name (unique). */
-export interface Group { _id: Id; name: string; nameKey: string; description: string; createdAt: Date; createdBy: string; updatedAt: Date }
+/** `exclusive` (G15): members see only topics shared with their groups (and with them by name), no public topics. */
+export interface Group { _id: Id; name: string; nameKey: string; description: string; createdAt: Date; createdBy: string; updatedAt: Date; exclusive?: boolean }
 /** One person in one group. `_id` is `<groupId>:<userId>`, so adding twice is a no-op. */
 export interface GroupMember { _id: string; groupId: Id; userId: Id; addedAt: Date; addedBy: string }
 /**

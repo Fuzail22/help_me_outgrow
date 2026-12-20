@@ -337,3 +337,25 @@ reason shown ("Matches your interest in work", "Because you looked at …", "Cho
 linked); `DELETE /api/insights/me`; admin (viewer and up) `GET /api/admin/visitors` (totals and up to 1000 rows by alias)
 and `GET /api/admin/visitors/:alias` (signals, interests, searches, what would be suggested now). Admin responses
 never carry a name, email, account id or the browser's id.
+
+## G15. Only their groups' topics (admin → Groups, People)
+
+**Rule**: some people see only topics shared with their groups. With it on for a person, the topics they may choose
+are those whose audience (G11) is restricted and includes them, through any of their groups or by name; topics open
+to everyone are hidden from them. Their own topics (VAVP3) and the journal keep their rules. Running courses on a
+topic they no longer see go on until they end; new courses, loop and extend on it are refused, as for G11.
+
+**Where it is set** (editors and up, audited):
+- On a group: "Members see only topics shared with their groups" (`Group.exclusive`). Any one such group turns it on
+  for its members.
+- On a person: `User.topicScope`, absent = follow their groups, `groups` = always on, `all` = always off. The
+  person's setting wins over their groups.
+
+**Enforced** in `topicAccess` (`api/src/audience.ts`), used by `topicsFor`, so the picker, `/next/:id`, level picks,
+the upgrade catalogue, suggestions (G14) and new courses all follow it. Signed-out visitors are unaffected.
+
+**API**: `POST/PATCH /api/admin/groups[/:id] { exclusive }` (`group.create`/`group.update` record it);
+`PUT /api/admin/users/:id/topic-scope { scope: 'follow' | 'groups' | 'all' }` (`user.topic_scope`), answering
+`{ scope, groupsOnly: { on, because: { kind: 'person' } | { kind: 'group', groups } | null }, topics }`;
+`GET /api/admin/users/:id` adds the same as `topicAccess`, so the People page shows the setting, why, and the topics
+the person can choose now.
