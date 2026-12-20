@@ -48,6 +48,7 @@ export function Onboard() {
   const [open, setOpen] = useState<AppTopic[] | null>(null);
   const [followed, setFollowed] = useState<{ topicId: string; startDate: string }[]>([]);
   useEffect(() => {
+    if (user === undefined) return; // still checking the session: show nothing yet rather than the wrong list
     if (user) { setMine(null); app.limits().then((l) => { setLim(l); setMine(l.topics); }).catch(() => setLoadError(true)); app.enrolments().then(setFollowed).catch(() => undefined); }
     else { setMine(null); app.publicTopics().then(setOpen).catch(() => setLoadError(true)); }
   }, [user]);
@@ -58,8 +59,8 @@ export function Onboard() {
   }, []);
   useEffect(() => { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); }, [draft]);
 
-  const topicList = (user ? mine : open) ?? [];
-  const topicsReady = (user ? mine : open) !== null;
+  const topicList = (user === undefined ? null : user ? mine : open) ?? [];
+  const topicsReady = user !== undefined && (user ? mine : open) !== null;
   const topic = useMemo(() => topicList.find((t) => t.id === draft.topicId) ?? null, [topicList, draft.topicId]);
   const slots = toSlots(draft.days, draft.times);
   // An end date chosen to fit a short topic wins over the duration chips.
@@ -82,7 +83,7 @@ export function Onboard() {
   // keep the first ones that fit, and say so. Only once this person's own limits are known (signed in: theirs; signed
   // out: the base), so a paid or earned extra time is never cut by mistake.
   const [fitNote, setFitNote] = useState<string | null>(null);
-  const limitsKnown = user ? !!lim : !!pub;
+  const limitsKnown = user === undefined ? false : user ? !!lim : !!pub;
   useEffect(() => { setFitNote(null); }, [topic?.id]); // runs before the check below
   useEffect(() => {
     if (!topic || !limitsKnown) return;
