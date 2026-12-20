@@ -46,6 +46,9 @@ export interface GroupMember { _id: string; groupId: Id; userId: Id; addedAt: Da
  * G11: who may see a curated topic, kept in this app (the platform's `visibility` is not changed). No document means
  * public (everyone). `restricted` means only the listed groups' members and the listed people.
  */
+/** G12: tags an editor put on a topic (`_id` = platform topic id) or on one note (`_id` = platform line id). */
+export interface TopicTags { _id: string; tags: string[]; updatedAt: Date; updatedBy: string }
+export interface NoteTags { _id: string; topicId: string; tags: string[]; updatedAt: Date; updatedBy: string }
 export interface TopicAudience { _id: string /* platform topic id */; mode: 'public' | 'restricted'; groupIds: Id[]; userIds: Id[]; updatedAt: Date; updatedBy: string }
 
 export interface Collections {
@@ -54,6 +57,7 @@ export interface Collections {
   entitlements: Collection<Entitlement>; orders: Collection<Order>; counters: Collection<Counter>; ownTopics: Collection<OwnTopic>;
   journal: Collection<JournalEntry>; journalReminders: Collection<JournalReminder>; waitlist: Collection<Waitlist>;
   groups: Collection<Group>; groupMembers: Collection<GroupMember>; topicAudiences: Collection<TopicAudience>;
+  topicTags: Collection<TopicTags>; noteTags: Collection<NoteTags>;
 }
 export interface Store extends Collections { close(): Promise<void> }
 
@@ -76,6 +80,8 @@ export const INDEXES: Record<keyof Collections, IndexSpec[]> = {
   groups: [{ keys: ['nameKey'], unique: true }],
   groupMembers: [{ keys: ['groupId'] }, { keys: ['userId'] }],
   topicAudiences: [{ keys: ['groupIds'] }, { keys: ['userIds'] }],
+  topicTags: [{ keys: ['tags'] }],
+  noteTags: [{ keys: ['topicId'] }, { keys: ['tags'] }],
 };
 
 /** [collection, index name] from older versions, dropped at start-up. */

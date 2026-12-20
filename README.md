@@ -22,6 +22,7 @@ delivery policy (24 notifications a day per person, 15 minutes apart, 366 days a
 | Journal (encrypted per person), reminders, export and delete | `/journal`, `api/src/journal.ts` |
 | Admin: settings with explanations, people, topics, orders, journal counts, admins, audit | `/admin` |
 | Groups of people; each topic shown to everyone or only to chosen groups and people | admin → Groups, Topics; `api/src/audience.ts` |
+| Tags on topics and notes; admin tables with search, filters and sorting | admin → Topics, Tags; `api/src/tags.ts`, `client/src/admin/table.tsx` |
 | Android app wrapper to keep notes out of Chrome's spam checks | `android/README.md` |
 
 ```
@@ -42,6 +43,7 @@ cd e2e && npm test          # browser tests (5 on an emulated iPhone); uses the 
 cd e2e && npm run demo      # records e2e/demo-output/first-cut-demo.mp4
 cd e2e && npm run demo:r1   # records e2e/demo-output/r1-feedback-demo.mp4 (rating from the notification)
 cd e2e && npm run demo:iphone # records e2e/demo-output/r5-iphone-demo.mp4 (emulated iPhone)
+cd e2e && npm run demo:tags   # records e2e/demo-output/g12-tags-and-tables.mp4 (headless; needs ffmpeg only)
 ```
 
 ## Going live (things only the owner can do)

@@ -258,3 +258,31 @@ nobody). Deleting an account removes its memberships and pulls it from every aud
 
 `GET /api/admin/topics` adds `audience` to each topic; `GET /api/admin/users/:id` adds `groups`. The bulk import (G10)
 never changes an audience.
+
+## G12. Tags on topics and notes; manageable admin tables (admin → Topics, a topic, Tags)
+
+**Tags** are lower-case words, digits, spaces and dashes (≤ 30 characters, ≤ 20 per item), cleaned, de-duplicated and
+sorted on save. They live in this app, keyed by the platform's ids; the platform knows nothing about them.
+```
+TopicTags { _id <platform topic id>; tags[]; updatedAt; updatedBy }            index tags
+NoteTags  { _id <platform line id>; topicId; tags[]; updatedAt; updatedBy }    index topicId, tags
+```
+No tags = no document. **API** (editor and up, audited):
+
+| Route | |
+| --- | --- |
+| `GET /api/admin/tags` | `{ tags: [{ tag, topics, notes }] }` |
+| `PUT /api/admin/topics/:id/tags { tags }` | `topic.tags` |
+| `PUT /api/admin/topics/:id/lines/:lineId/tags { tags }` | `line.tags` (404 for a note of another topic) |
+| `POST /api/admin/topics/:id/lines/tags { lineIds, add?, remove? }` | many notes at once — `line.tags.bulk` |
+| `PATCH /api/admin/tags/:tag { to }` | rename everywhere; onto an existing tag = merge — `tag.rename` |
+| `DELETE /api/admin/tags/:tag` | `tag.delete` |
+
+`GET /api/admin/topics` adds `tags` and `noteTags` (every tag on the topic's notes); `GET …/lines` adds `tags` per note.
+The zip import (G10) reads `# tags: a, b` for the topic (added to the ones it has) and a `tags` column (`a; b`) per note.
+
+**Tables**: Topics, a topic's Notes, and Tags share one kit (`client/src/admin/table.tsx`): a search box (all words
+must match), filters, sortable headings (`aria-sort`; a second click reverses), "Showing n of m", Clear filters.
+The view is kept in the address (`?t.q=…&t.sort=-notes`), so it survives a reload and can be shared. Topics filter by
+shown-to-people, who-sees-it, tag (on the topic or its notes) and sensitive; notes by status, tag (or none),
+spam-like wording and likely duplicates, with row checkboxes for tagging many notes at once.
