@@ -33,6 +33,7 @@ interface Detail {
   entitlements: Ent[]; unlocks: { level: number; at: string; pick: { vavp: string; topicId: string | null; amount: number } | null }[];
   orders: { _id: string; product: string; amountMinor: number; currency: string; status: string; termMonths: number | null; paidAt: string | null }[];
   referrals: { visits: number; signups: number }; journalEntries: number; groups?: { id: string; name: string }[];
+  topicAccess?: TopicAccess;
 }
 const KIND: Record<string, string> = { slots: 'Extra notifications a day', items: 'Extra quotes', own_topic: 'Own topic' };
 
@@ -51,6 +52,7 @@ function Person({ me }: { me: AdminMe }) {
       <h1>{d.user.name}</h1>
       <p className="muted">{d.user.email} · joined {when(d.user.createdAt)} · signs in with {d.user.providers.join(', ')} · referral code <code>{d.user.referralCode}</code></p>
       <p>Referral visits: <strong>{d.referrals.visits}</strong> · sign-ups through their link: <strong>{d.referrals.signups}</strong> · journal entries: <strong>{d.journalEntries}</strong> <span className="muted small">(content is never shown here)</span></p>
+      {d.topicAccess && <TopicsTheySee me={me} userId={d.user.id} access={d.topicAccess} onChanged={load} />}
       <p>Groups: {d.groups?.length ? d.groups.map((g, i) => <span key={g.id}>{i ? ', ' : ''}{can(me, 'editor') ? <Link to={`/admin/groups/${g.id}`}>{g.name}</Link> : g.name}</span>) : <span className="muted">none</span>}</p>
       <h2>Levels</h2>
       {d.unlocks.length ? <ul>{d.unlocks.map((u) => <li key={u.level}>Level {u.level} on {when(u.at)} — {u.pick ? `picked ${u.pick.vavp.toUpperCase()} (+${u.pick.amount})` : 'pick not made yet'}</li>)}</ul> : <p className="muted">No level reached yet.</p>}
@@ -77,5 +79,27 @@ function Person({ me }: { me: AdminMe }) {
       {d.orders.length ? <ul>{d.orders.map((o) => <li key={o._id}>{o.product}: {o.currency === 'INR' ? rupees(o.amountMinor) : dollars(o.amountMinor)} — {o.status}{o.termMonths ? `, ${o.termMonths} months` : ''} {o.paidAt ? `(${when(o.paidAt)})` : ''}</li>)}</ul> : <p className="muted">No orders.</p>}
       {error && <p className="error" role="alert">{error}</p>}
     </>
+  );
+}
+
+interface TopicAccess { scope: 'follow' | 'groups' | 'all'; groupsOnly: { on: boolean; because: { kind: 'person' } | { kind: 'group'; groups: { id: string; name: string }[] } | null }; topics: { id: string; title: string }[] }
+const SCOPES: [TopicAccess['scope'], string][] = [['follow', 'Follow their groups'], ['groups', 'Only topics shared with their groups'], ['all', 'All topics they may see']];
+
+/** G15: which topics this person sees, why, and (editors) a setting that overrides their groups. */
+function TopicsTheySee({ me, userId, access, onChanged }: { me: AdminMe; userId: string; access: TopicAccess; onChanged: () => Promise<unknown> }) {
+  const [error, setError] = useState<string | null>(null);
+  const g = access.groupsOnly;
+  const why = g.because?.kind === 'person' ? 'set on this person' : g.because?.kind === 'group' ? `because of ${g.because.groups.length === 1 ? 'the group' : 'the groups'} ${g.because.groups.map((x) => x.name).join(', ')}` : '';
+  return (
+    <section className="audience-box" aria-labelledby="see-h">
+      <h2 id="see-h">Topics they see</h2>
+      <p><strong>{g.on ? 'Only topics shared with their groups or with them' : 'Every topic open to them'}</strong>{why && <span className="muted"> — {why}</span>}</p>
+      {can(me, 'editor')
+        ? <label className="field">Setting<select aria-label="Topics they see" value={access.scope} onChange={async (e) => { setError(null); try { await admin('PUT', `/users/${userId}/topic-scope`, { scope: e.target.value }); await onChanged(); } catch (x: any) { setError(x.message); } }}>
+            {SCOPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+        : <p className="small muted">Setting: {SCOPES.find(([v]) => v === access.scope)?.[1]} (editors can change it).</p>}
+      <p className="small">They can choose now ({access.topics.length}): {access.topics.length ? access.topics.map((t) => t.title).join(', ') : <span className="muted">no topics</span>}</p>
+      {error && <p className="error" role="alert">{error}</p>}
+    </section>
   );
 }
