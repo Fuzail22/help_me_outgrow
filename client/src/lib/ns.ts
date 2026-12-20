@@ -54,6 +54,7 @@ export interface PublicConfig { baseItems: number; baseSlots: number; maxDuratio
 export type EnrolmentPatch = { action?: 'pause' | 'resume' | 'cancel'; slots?: Slot[]; endDate?: string; reason?: string };
 export const app = {
   publicConfig: () => api<PublicConfig>('GET', '/api/public/config'),
+  publicTopics: () => api<{ topics: AppTopic[] }>('GET', '/api/public/topics').then((r) => r.topics),
   limits: () => api<Limits>('GET', '/api/me/limits'),
   enrolments: () => api<{ enrolments: AppEnrolment[] }>('GET', '/api/enrolments').then((r) => r.enrolments),
   createEnrolment: (b: { topicId: string; slots: Slot[]; timezone: string; endDate: string; startDate?: string; loop?: boolean }) => api<AppEnrolment>('POST', '/api/enrolments', b),

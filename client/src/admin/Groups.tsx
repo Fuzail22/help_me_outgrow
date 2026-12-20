@@ -55,7 +55,7 @@ export function PersonPicker({ onPick, exclude = [], label = 'Add a person' }: {
 
 function Detail() {
   const { id } = useParams();
-  const [d, setD] = useState<{ group: GroupRow; members: Member[]; topics: { id: string; title: string }[] } | null>(null);
+  const [d, setD] = useState<{ group: GroupRow; members: Member[]; topics: { id: string; title: string; visibility: 'public' | 'private' }[] } | null>(null);
   const [name, setName] = useState<string | null>(null);
   const [gone, setGone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,7 +74,7 @@ function Detail() {
             <button className="btn primary">Save</button><button type="button" className="link" onClick={() => setName(null)}>Cancel</button>
           </form>}
       {d.group.description && <p className="muted">{d.group.description}</p>}
-      <p>Sees: {d.topics.length ? d.topics.map((t, i) => <span key={t.id}>{i ? ', ' : ''}<Link to={`/admin/topics/${t.id}`}>{t.title}</Link></span>) : <span className="muted">no restricted topics yet</span>}</p>
+      <p>Sees: {d.topics.length ? d.topics.map((t, i) => <span key={t.id}>{i ? ', ' : ''}<Link to={`/admin/topics/${t.id}`}>{t.title}</Link>{t.visibility === 'private' && <span className="small error"> (private: not visible to anyone yet)</span>}</span>) : <span className="muted">no restricted topics yet</span>}</p>
       <h2>People ({d.members.length})</h2>
       {d.members.length ? (
         <table className="table"><thead><tr><th>Name</th><th>Email</th><th>Added</th><th /></tr></thead><tbody>

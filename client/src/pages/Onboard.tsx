@@ -37,12 +37,21 @@ export function Onboard() {
   const [short, setShort] = useState<NotEnoughInfo | null>(null);
   // Signed in: the topics this person may follow (their own VAVP3 topics included), from our api.
   const [mine, setMine] = useState<Config['topics'] | null>(null);
-  useEffect(() => { if (user) app.limits().then((l) => setMine(l.topics.map((t) => ({ id: t.id, slug: t.slug, title: t.title, description: t.description, itemCount: t.itemCount, sensitive: t.sensitive })))).catch(() => undefined); }, [user]);
+  // Signed out: the topics open to everyone (not the platform's raw list, which ignores who a topic is shown to).
+  const [open, setOpen] = useState<Config['topics'] | null>(null);
+  const [query, setQuery] = useState('');
+  const toTopics = (ts: { id: string; slug: string; title: string; description: string; itemCount: number; sensitive: boolean }[]) => ts.map((t) => ({ id: t.id, slug: t.slug, title: t.title, description: t.description, itemCount: t.itemCount, sensitive: t.sensitive }));
+  useEffect(() => {
+    if (user) { setMine(null); app.limits().then((l) => setMine(toTopics(l.topics))).catch(() => setLoadError(true)); }
+    else { setMine(null); app.publicTopics().then((t) => setOpen(toTopics(t))).catch(() => setLoadError(true)); }
+  }, [user]);
 
   useEffect(() => { ns.getConfig().then(setConfig).catch(() => setLoadError(true)); app.publicConfig().then(setPub).catch(() => undefined); void ns.track('onboard_start'); }, []);
   useEffect(() => { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); }, [draft]);
 
-  const topicList = mine ?? config?.topics ?? [];
+  const topicList = (user ? mine : open) ?? [];
+  const topicsReady = (user ? mine : open) !== null;
+  const shown = useMemo(() => { const q = query.trim().toLowerCase(); return q ? topicList.filter((t) => `${t.title} ${t.description}`.toLowerCase().includes(q)) : topicList; }, [topicList, query]);
   const topic = useMemo(() => topicList.find((t) => t.id === draft.topicId) ?? null, [topicList, draft.topicId]);
   const slots = toSlots(draft.days, draft.times);
   // An end date chosen to fit a short topic wins over the duration chips.
@@ -109,8 +118,13 @@ export function Onboard() {
       {step === 'topic' && (
         <>
           <h1>What are you going through?</h1>
+          <label className="field">Search topics
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search topics" autoComplete="off" />
+          </label>
+          {!topicsReady && <p className="muted" aria-busy="true">Loading topics…</p>}
+          {topicsReady && !shown.length && <p className="muted" role="status">{query.trim() ? `No topics match “${query.trim()}”.` : 'No topics are available to you yet.'}</p>}
           <div className="cards">
-            {topicList.map((t) => (
+            {shown.map((t) => (
               <button key={t.id} className={'card' + (draft.topicId === t.id ? ' on' : '')} aria-pressed={draft.topicId === t.id}
                 onClick={() => { setDraft({ ...draft, topicId: t.id }); void ns.track('topic_picked', { topic: t.slug }); setStep('times'); }}>
                 <strong>{t.title}</strong><span>{t.description}</span>

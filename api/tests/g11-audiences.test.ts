@@ -77,7 +77,7 @@ describe('G11: groups and topic audiences', () => {
 
     await editor.del(`/api/admin/groups/${g._id}`).set(W).expect(204);
     expect(await s.ctx.store.groupMembers.count({})).toBe(0);
-    expect((await editor.get(`/api/admin/topics/${grief._id}/audience`).expect(200)).body).toEqual({ mode: 'restricted', groups: [], users: [], curated: true });
+    expect((await editor.get(`/api/admin/topics/${grief._id}/audience`).expect(200)).body).toEqual({ mode: 'restricted', groups: [], users: [], curated: true, visibility: 'public' });
     expect(await slugs(asha.cookie)).toEqual(['loss']);
     await editor.get(`/api/admin/groups/${g._id}`).expect(404);
   });
@@ -141,5 +141,16 @@ describe('G11: groups and topic audiences', () => {
     await deleteUser(s.ctx, asha.id);
     expect(await s.ctx.store.groupMembers.count({})).toBe(0);
     expect((await s.ctx.store.topicAudiences.findOne({ _id: grief._id }))!.userIds).toEqual([]);
+  });
+});
+
+describe('signed-out topic list', () => {
+  it('leaves out topics shown only to chosen groups or people, and private ones', async () => {
+    const { s, editor, grief } = await world();
+    s.platform.addTopic({ slug: 'hidden', visibility: 'private' } as any);
+    const slugs = async () => (await s.as('').get('/api/public/topics').expect(200)).body.topics.map((t: any) => t.slug);
+    expect(await slugs()).toEqual(['grief', 'loss']);
+    await editor.put(`/api/admin/topics/${grief._id}/audience`, { mode: 'restricted', groupIds: [], userIds: [] }).set(W).expect(200);
+    expect(await slugs()).toEqual(['loss']);
   });
 });
