@@ -1,0 +1,714 @@
+{
+  "about": "Topic packs written by the scheduled routine. Every slug here, and every slug in ../topics.json, is taken: later runs must pick new topics from BACKLOG.md and pass check.mjs.",
+  "artifactUrl": "https://claude.ai/artifact/C8Mns1gsZF71xFX5KJs2zp",
+  "runs": [
+    {
+      "date": "2026-11-19",
+      "topics": [
+        {
+          "slug": "people-pleasing",
+          "title": "Letting go of people-pleasing",
+          "description": "For learning to say no and stop shaping yourself around other people's approval.",
+          "sensitive": false,
+          "file": "csv/people-pleasing.csv",
+          "lines": 92,
+          "firstLine": "People-pleasing usually started as a clever way to stay safe. Over the next ninety days you get to decide whether it still serves you."
+        },
+        {
+          "slug": "career-change",
+          "title": "Changing careers",
+          "description": "For leaving one line of work and growing into the next.",
+          "sensitive": false,
+          "file": "csv/career-change.csv",
+          "lines": 92,
+          "firstLine": "Leaving one kind of work for another is a big move. It makes sense that part of you feels unsteady right now."
+        },
+        {
+          "slug": "new-place",
+          "title": "Starting over in a new place",
+          "description": "For building a life, and a new sense of self, after a move.",
+          "sensitive": false,
+          "file": "csv/new-place.csv",
+          "lines": 92,
+          "firstLine": "Moving somewhere new takes more out of a person than most people admit. If you are tired in a way sleep does not fix, that makes sense."
+        },
+        {
+          "slug": "start-doing",
+          "title": "From putting off to doing",
+          "description": "For outgrowing procrastination and becoming someone who starts and finishes.",
+          "sensitive": false,
+          "file": "csv/start-doing.csv",
+          "lines": 92,
+          "firstLine": "Putting things off is not a character flaw. It is usually a way of protecting yourself from a feeling you would rather not have."
+        },
+        {
+          "slug": "self-belief",
+          "title": "Quieting self-doubt",
+          "description": "For outgrowing a harsh inner critic and growing into quieter confidence.",
+          "sensitive": false,
+          "file": "csv/self-belief.csv",
+          "lines": 92,
+          "firstLine": "The voice that tells you that you are not enough has been talking a long time. For the next few months, you get to talk back, gently."
+        },
+        {
+          "slug": "someone-who-moves",
+          "title": "Becoming someone who moves",
+          "description": "For growing into a person who walks, stretches and exercises, at any age or fitness level.",
+          "sensitive": false,
+          "file": "csv/someone-who-moves.csv",
+          "lines": 92,
+          "firstLine": "You have spent years thinking of yourself as not the sporty type. This is a quiet invitation to try on a different story, one day at a time."
+        }
+      ]
+    },
+    {
+      "date": "2026-11-19-run2",
+      "topics": [
+        {
+          "slug": "perfectionism",
+          "title": "Good enough is good: easing perfectionism",
+          "description": "For loosening impossible standards and finishing things kindly.",
+          "sensitive": false,
+          "file": "csv/perfectionism.csv",
+          "lines": 92,
+          "firstLine": "Wanting things done well is a good quality. Over the next ninety days, you get to find out where it helps you and where it quietly wears you down."
+        },
+        {
+          "slug": "overthinking",
+          "title": "Getting out of your head",
+          "description": "For outgrowing rumination and replaying, and coming back to the present.",
+          "sensitive": false,
+          "file": "csv/overthinking.csv",
+          "lines": 92,
+          "firstLine": "If your mind tends to run the same thoughts round and round, you are not alone. Over the next ninety days you can practise stepping out of the loop."
+        },
+        {
+          "slug": "comparison",
+          "title": "Stopping the comparison habit",
+          "description": "For measuring your life by your own values instead of other people’s highlights.",
+          "sensitive": false,
+          "file": "csv/comparison.csv",
+          "lines": 92,
+          "firstLine": "Comparing yourself to others is one of the oldest human habits. Over the next ninety days you can learn to loosen its grip, one ordinary day at a time."
+        },
+        {
+          "slug": "money-calm",
+          "title": "Becoming calm and steady with money",
+          "description": "For growing a steadier, less anxious relationship with money (habits and feelings, not financial advice).",
+          "sensitive": false,
+          "file": "csv/money-calm.csv",
+          "lines": 92,
+          "firstLine": "Money stirs up strong feelings for almost everyone. Over the next ninety days you can grow a calmer, steadier relationship with it."
+        },
+        {
+          "slug": "morning-person",
+          "title": "Becoming a morning person",
+          "description": "For gently shifting your days earlier and growing into someone who enjoys mornings.",
+          "sensitive": false,
+          "file": "csv/morning-person.csv",
+          "lines": 92,
+          "firstLine": "You do not have to become a different species to enjoy mornings. You just need a few kind changes, tried slowly, over the next few months."
+        },
+        {
+          "slug": "boundaries-family",
+          "title": "Holding boundaries with family",
+          "description": "For saying what you need with the people who know you longest.",
+          "sensitive": false,
+          "file": "csv/boundaries-family.csv",
+          "lines": 92,
+          "firstLine": "Family can be the people who know you best and the people who push hardest on your limits. Both can be true at once."
+        }
+      ]
+    },
+    {
+      "date": "2026-11-19",
+      "topics": [
+        {
+          "slug": "scrolling-less",
+          "title": "Taking back your attention",
+          "description": "For outgrowing compulsive phone and screen habits and choosing where your attention goes.",
+          "sensitive": false,
+          "file": "csv/scrolling-less.csv",
+          "lines": 92,
+          "firstLine": "Your attention is one of the few things that is truly yours. Over the next ninety days or so, you will slowly take more of it back, one small choice at a time."
+        },
+        {
+          "slug": "anger-calm",
+          "title": "Becoming slower to anger",
+          "description": "For outgrowing a quick temper and growing into a calmer, steadier you.",
+          "sensitive": false,
+          "file": "csv/anger-calm.csv",
+          "lines": 92,
+          "firstLine": "Over roughly the next ninety days, you will practise becoming slower to anger. Not a different person, just a steadier version of the one you already are."
+        },
+        {
+          "slug": "creative-again",
+          "title": "Making things again",
+          "description": "For returning to a creative practice after years away.",
+          "sensitive": false,
+          "file": "csv/creative-again.csv",
+          "lines": 92,
+          "firstLine": "For years you may have told yourself you are not creative anymore. Over the next ninety or so days, we will test that story gently, one small made thing at a time."
+        },
+        {
+          "slug": "solitude",
+          "title": "Learning to enjoy your own company",
+          "description": "For growing comfortable, even content, with time on your own.",
+          "sensitive": false,
+          "file": "csv/solitude.csv",
+          "lines": 92,
+          "firstLine": "Being on your own can feel awkward, even uneasy. Over roughly ninety days, these notes will help you discover that your own company can be a place of rest."
+        },
+        {
+          "slug": "friendship-rebuild",
+          "title": "Building new friendships as an adult",
+          "description": "For becoming someone who reaches out, follows up and keeps friends.",
+          "sensitive": false,
+          "file": "csv/friendship-rebuild.csv",
+          "lines": 92,
+          "firstLine": "Friendships in adult life rarely just happen; they get built, one small contact at a time. These notes will keep you company for about ninety days while you build yours."
+        },
+        {
+          "slug": "going-freelance",
+          "title": "Becoming your own boss",
+          "description": "For growing into self-employment (habits and feelings, not financial or legal advice).",
+          "sensitive": false,
+          "file": "csv/going-freelance.csv",
+          "lines": 92,
+          "firstLine": "Going from employee to your own boss is as much an inner shift as a practical one. For roughly ninety days, these short notes will help you grow into that new role."
+        }
+      ]
+    },
+    {
+      "date": "2026-11-19-run4",
+      "topics": [
+        {
+          "slug": "jealousy",
+          "title": "Outgrowing jealousy in relationships",
+          "description": "For feeling more secure and less consumed by jealousy with the people you love.",
+          "sensitive": false,
+          "file": "csv/jealousy.csv",
+          "lines": 92,
+          "firstLine": "Jealousy can make love feel like a test you are always about to fail. For about ninety days, these notes will help you build a calmer, more secure footing in the relationships that matter to you."
+        },
+        {
+          "slug": "control",
+          "title": "Loosening the need for control",
+          "description": "For easing your grip on people, plans and outcomes.",
+          "sensitive": false,
+          "file": "csv/control.csv",
+          "lines": 92,
+          "firstLine": "Holding tightly to plans, people and outcomes can be exhausting. Across roughly ninety days, these notes invite you to loosen your grip a finger at a time and see what happens."
+        },
+        {
+          "slug": "complaining",
+          "title": "From complaining to changing",
+          "description": "For outgrowing habitual complaining and moving towards action and acceptance.",
+          "sensitive": false,
+          "file": "csv/complaining.csv",
+          "lines": 92,
+          "firstLine": "Over roughly the next ninety days, you will practise moving from complaining towards changing what you can and accepting what you cannot. You are not being asked to pretend everything is fine."
+        },
+        {
+          "slug": "reader",
+          "title": "Becoming a reader again",
+          "description": "For growing back into someone who reads books for pleasure.",
+          "sensitive": false,
+          "file": "csv/reader.csv",
+          "lines": 92,
+          "firstLine": "Over roughly the next ninety days, you will practise becoming a reader again. Not a speed reader or a book collector, just someone who finds their way back to the page."
+        },
+        {
+          "slug": "learner",
+          "title": "Becoming a lifelong learner",
+          "description": "For learning a new skill as an adult and outgrowing too old, not the type.",
+          "sensitive": false,
+          "file": "csv/learner.csv",
+          "lines": 92,
+          "firstLine": "For about ninety days, these notes will help you take up learning again as a grown-up. You do not need a classroom or a certificate, only a little curiosity and a few minutes most days."
+        },
+        {
+          "slug": "organised-life",
+          "title": "Becoming an organised person",
+          "description": "For calmer home and admin habits, and fewer last-minute scrambles.",
+          "sensitive": false,
+          "file": "csv/organised-life.csv",
+          "lines": 92,
+          "firstLine": "Across roughly ninety days, these notes will help you build a calmer, tidier relationship with your home and your admin. No overhaul needed, just small steady habits."
+        }
+      ]
+    },
+    {
+      "date": "2026-11-19-run5",
+      "topics": [
+        {
+          "slug": "better-listener",
+          "title": "Becoming a better listener",
+          "description": "For growing into someone who listens fully, interrupts less and makes people feel heard.",
+          "sensitive": false,
+          "file": "csv/better-listener.csv",
+          "lines": 92,
+          "firstLine": "Over roughly the next ninety days, these short notes will help you become a better listener. Not a silent one, just someone who lets other people finish and feel properly heard."
+        },
+        {
+          "slug": "leader-new",
+          "title": "Growing into your first leadership role",
+          "description": "For the shift from doing the work to leading people who do it.",
+          "sensitive": false,
+          "file": "csv/leader-new.csv",
+          "lines": 92,
+          "firstLine": "Stepping from doing the work to leading the people who do it is a real shift. Over roughly the next ninety days, these short notes will keep you company as you grow into it."
+        },
+        {
+          "slug": "healthy-eating-identity",
+          "title": "Becoming someone who cooks for themselves",
+          "description": "For growing from takeaways and skipped meals into someone who cooks simple food at home (not diet advice).",
+          "sensitive": false,
+          "file": "csv/healthy-eating-identity.csv",
+          "lines": 92,
+          "firstLine": "Over roughly the next ninety days, these short notes will help you become someone who cooks for themselves. Not a chef, just a person who can make a simple meal at home and enjoy it."
+        },
+        {
+          "slug": "new-parent-identity",
+          "title": "Finding yourself again as a new parent",
+          "description": "For holding on to who you are while growing into being a parent.",
+          "sensitive": false,
+          "file": "csv/new-parent-identity.csv",
+          "lines": 92,
+          "firstLine": "Over roughly the next ninety days, these short notes will keep you company as you grow into being a parent while holding on to who you are. Read them whenever you can; there is no wrong time."
+        },
+        {
+          "slug": "empty-nest",
+          "title": "When the children leave home",
+          "description": "For rediscovering yourself, your days and your relationships once the children have grown and gone.",
+          "sensitive": false,
+          "file": "csv/empty-nest.csv",
+          "lines": 92,
+          "firstLine": "Over roughly the next ninety days, these short notes will keep you company as the house grows quieter. One a day, to help you find out who you are now the children have flown."
+        },
+        {
+          "slug": "retirement",
+          "title": "Starting retirement with purpose",
+          "description": "For growing into life after work with structure, meaning and connection (not financial advice).",
+          "sensitive": false,
+          "file": "csv/retirement.csv",
+          "lines": 92,
+          "firstLine": "Welcome to the start of something new. Over roughly ninety days, these brief notes will help you shape a life after work that feels purposeful, structured and connected."
+        }
+      ]
+    },
+    {
+      "date": "2026-11-19-run6",
+      "topics": [
+        {
+          "slug": "after-graduation",
+          "title": "The year after graduating",
+          "description": "For finding your footing, identity and direction in the first year out of education (not career or financial advice).",
+          "sensitive": false,
+          "file": "csv/after-graduation.csv",
+          "lines": 92,
+          "firstLine": "The first year after education can feel strangely shapeless, even lonely. Over roughly ninety days, these notes will help you find your footing and a sense of who you are becoming."
+        },
+        {
+          "slug": "turning-forty",
+          "title": "Growing into midlife",
+          "description": "For meeting midlife with curiosity rather than dread, and growing into who you are next.",
+          "sensitive": false,
+          "file": "csv/turning-forty.csv",
+          "lines": 92,
+          "firstLine": "Arriving at midlife can stir up a quiet dread, or a sense that the best chapters are behind you. Over roughly ninety days, these notes will help you meet this stage with curiosity and grow into who you are next."
+        },
+        {
+          "slug": "self-respect",
+          "title": "Treating yourself with respect",
+          "description": "For keeping promises to yourself, speaking to yourself kindly and expecting decent treatment.",
+          "sensitive": false,
+          "file": "csv/self-respect.csv",
+          "lines": 92,
+          "firstLine": "Respecting yourself can feel unfamiliar, even a little uncomfortable at first. Over roughly ninety days, these notes will help you keep your word to yourself, speak to yourself kindly and expect decent treatment."
+        },
+        {
+          "slug": "forgiveness",
+          "title": "Letting go of an old grudge",
+          "description": "For loosening resentment's hold for your own sake, without excusing harm or needing reconciliation.",
+          "sensitive": false,
+          "file": "csv/forgiveness.csv",
+          "lines": 92,
+          "firstLine": "Holding onto an old hurt can feel like guarding something important. Over roughly ninety days, these notes will help you loosen a grudge's grip for your own sake, without excusing what happened."
+        },
+        {
+          "slug": "asking-for-help",
+          "title": "Learning to ask for help",
+          "description": "For outgrowing doing everything alone and becoming someone who can ask for and accept support.",
+          "sensitive": false,
+          "file": "csv/asking-for-help.csv",
+          "lines": 92,
+          "firstLine": "Doing everything yourself can feel like safety, even pride. Over the next ninety or so days, these notes will help you practise letting other people share the load."
+        },
+        {
+          "slug": "gratitude-practice",
+          "title": "Noticing what is good",
+          "description": "For an honest gratitude habit, not forced positivity: you can feel bad and grateful at once.",
+          "sensitive": false,
+          "file": "csv/gratitude-practice.csv",
+          "lines": 92,
+          "firstLine": "Gratitude does not mean pretending everything is fine. Over roughly ninety days, these notes will help you notice what is good alongside whatever is hard."
+        }
+      ]
+    },
+    {
+      "date": "2026-11-20",
+      "topics": [
+        {
+          "slug": "discipline-kind",
+          "title": "Kind discipline: keeping promises to yourself",
+          "description": "For building self-discipline gently, one small kept promise at a time.",
+          "sensitive": false,
+          "file": "csv/discipline-kind.csv",
+          "lines": 92,
+          "firstLine": "These next ninety or so days are about a quieter kind of discipline: keeping small promises to yourself, gently, until your own word starts to feel trustworthy again."
+        },
+        {
+          "slug": "courage-small",
+          "title": "Small acts of courage",
+          "description": "For outgrowing playing it safe through small brave acts, practised daily.",
+          "sensitive": false,
+          "file": "csv/courage-small.csv",
+          "lines": 92,
+          "firstLine": "Welcome to roughly three months of small brave acts. Nothing dramatic is required, just a little more courage than yesterday, practised a day at a time."
+        },
+        {
+          "slug": "presence",
+          "title": "Living more in the present",
+          "description": "For outgrowing autopilot and rushing ahead, and being here for your own life.",
+          "sensitive": false,
+          "file": "csv/presence.csv",
+          "lines": 92,
+          "firstLine": "Rushing ahead can become a habit so quiet you stop seeing it. For about ninety days, these notes will invite you back into the hours you are actually living."
+        },
+        {
+          "slug": "resilience",
+          "title": "Bouncing back from setbacks",
+          "description": "For recovering from disappointment, rejection and failure more steadily.",
+          "sensitive": false,
+          "file": "csv/resilience.csv",
+          "lines": 92,
+          "firstLine": "Setbacks reach every life, and recovering from them is a skill that can grow. Across the coming ninety or so days, these notes will help you find your footing more steadily."
+        },
+        {
+          "slug": "speaking-up",
+          "title": "Finding your voice in meetings and groups",
+          "description": "For outgrowing staying quiet and contributing your ideas at work and in groups.",
+          "sensitive": false,
+          "file": "csv/speaking-up.csv",
+          "lines": 92,
+          "firstLine": "Staying quiet in meetings can feel safe, yet it often leaves your best thinking unheard. Across the coming ninety or so days, these notes will help you take up a little more room in the conversation."
+        },
+        {
+          "slug": "patience",
+          "title": "Growing more patient with people and progress",
+          "description": "For loosening hurry and irritability, with others, with learning and with yourself.",
+          "sensitive": false,
+          "file": "csv/patience.csv",
+          "lines": 92,
+          "firstLine": "Wanting things to happen faster is very human, and it can make ordinary days feel tense. For the next ninety days or so, these notes offer small ways to loosen that hurry and find a calmer pace."
+        }
+      ]
+    },
+    {
+      "date": "2026-11-20-run8",
+      "topics": [
+        {
+          "slug": "purpose",
+          "title": "Finding what matters to you",
+          "description": "For working out your values and letting them shape more of your days.",
+          "sensitive": false,
+          "file": "csv/purpose.csv",
+          "lines": 92,
+          "firstLine": "Most of us drift into our days rather than choose them. This is the first of ninety-odd short notes about working out what matters to you, and letting that shape a few more of your hours."
+        },
+        {
+          "slug": "decisive",
+          "title": "Becoming someone who makes decisions",
+          "description": "For outgrowing dithering, endless research and the fear of choosing wrong.",
+          "sensitive": false,
+          "file": "csv/decisive.csv",
+          "lines": 92,
+          "firstLine": "Choosing can feel like a test with one right answer hidden somewhere. For the next ninety days, one line a day will help you practise deciding with less dread and more trust in yourself."
+        },
+        {
+          "slug": "imposter-feelings",
+          "title": "Feeling like you belong at work",
+          "description": "For outgrowing imposter feelings and the fear of being found out.",
+          "sensitive": false,
+          "file": "csv/imposter-feelings.csv",
+          "lines": 92,
+          "firstLine": "Feeling like a fraud at work is common, and it tends to ease with practice. For the next ninety days, expect one short note a day to help you settle into the place you have earned."
+        },
+        {
+          "slug": "saying-yes",
+          "title": "Saying yes to new experiences",
+          "description": "For stepping outside your comfort zone and becoming someone who tries new things.",
+          "sensitive": false,
+          "file": "csv/saying-yes.csv",
+          "lines": 92,
+          "firstLine": "Trying new things gets easier with practice, and your comfort zone can widen a little at a time. Over the next ninety days, one short daily note will help you say yes more often."
+        },
+        {
+          "slug": "slow-living",
+          "title": "Outgrowing constant busyness",
+          "description": "For slowing down, doing fewer things more fully and resting without guilt.",
+          "sensitive": false,
+          "file": "csv/slow-living.csv",
+          "lines": 92,
+          "firstLine": "Welcome. If your days feel crammed and rushed, you are in the right place. For roughly ninety days, one short note a day will invite you to slow down and do fewer things more fully."
+        },
+        {
+          "slug": "honest-self",
+          "title": "Saying what you really think, kindly",
+          "description": "For outgrowing hidden opinions and white lies, and speaking honestly with warmth.",
+          "sensitive": false,
+          "file": "csv/honest-self.csv",
+          "lines": 92,
+          "firstLine": "Welcome. If you often swallow your real opinion or reach for a small white lie to keep the peace, these notes are for you. For about ninety days, one line a day will help you say what you think, kindly."
+        }
+      ]
+    },
+    {
+      "date": "2026-11-20-run9",
+      "topics": [
+        {
+          "slug": "conflict-calm",
+          "title": "Handling disagreement calmly",
+          "description": "For outgrowing avoiding conflict or exploding, and learning to disagree steadily and kindly.",
+          "sensitive": false,
+          "file": "csv/conflict-calm.csv",
+          "lines": 92,
+          "firstLine": "Disagreement does not have to mean drama or silence. Over roughly ninety days you will get one short note a day to help you stay steady, speak plainly and stay kind when you and someone else see things differently."
+        },
+        {
+          "slug": "feedback-taker",
+          "title": "Hearing feedback without crumbling",
+          "description": "For outgrowing defensiveness and hurt around criticism, and using feedback to grow.",
+          "sensitive": false,
+          "file": "csv/feedback-taker.csv",
+          "lines": 92,
+          "firstLine": "Feedback can sting, even when it is fair. For about ninety days you will receive one short note a day to help you hear comments without crumbling, and to turn them into something useful."
+        },
+        {
+          "slug": "tidy-mind-journaling",
+          "title": "Becoming someone who journals",
+          "description": "For building a simple, lasting habit of writing things down to think more clearly.",
+          "sensitive": false,
+          "file": "csv/tidy-mind-journaling.csv",
+          "lines": 92,
+          "firstLine": "Welcome. Over roughly ninety days you will get one short note a day about becoming someone who writes things down, not for an audience, just to think a little more clearly."
+        },
+        {
+          "slug": "nature-connection",
+          "title": "Becoming someone who spends time outdoors",
+          "description": "For outgrowing an indoor, screen-bound life and making time outside part of who you are.",
+          "sensitive": false,
+          "file": "csv/nature-connection.csv",
+          "lines": 92,
+          "firstLine": "Hello. For about ninety days you will get one short note a day about becoming someone who spends time outdoors, wherever you live, a little at a time."
+        },
+        {
+          "slug": "hobby-finisher",
+          "title": "Becoming someone who finishes what they start",
+          "description": "For outgrowing a trail of half-done hobbies and projects, and enjoying the satisfaction of completing things.",
+          "sensitive": false,
+          "file": "csv/hobby-finisher.csv",
+          "lines": 92,
+          "firstLine": "Welcome. For roughly ninety days you will get one short note a day about finishing what you start, and about learning to enjoy the quiet satisfaction of a thing properly done."
+        },
+        {
+          "slug": "small-talk",
+          "title": "Becoming comfortable with small talk",
+          "description": "For outgrowing awkwardness with casual conversation and enjoying light connection with people.",
+          "sensitive": false,
+          "file": "csv/small-talk.csv",
+          "lines": 92,
+          "firstLine": "Welcome. Over about ninety days you will get one short note a day to help small talk feel lighter, easier, and perhaps even enjoyable."
+        }
+      ]
+    },
+    {
+      "date": "2026-11-20-run10",
+      "topics": [
+        {
+          "slug": "after-redundancy",
+          "title": "Rebuilding after losing a job",
+          "description": "For steadying yourself and your sense of worth after redundancy or being let go (not career or financial advice).",
+          "sensitive": false,
+          "file": "csv/after-redundancy.csv",
+          "lines": 92,
+          "firstLine": "Welcome. Over about ninety days you will get one short note a day to help you steady yourself and hold on to your worth after losing a job."
+        },
+        {
+          "slug": "deep-work",
+          "title": "Becoming someone who can focus for an hour",
+          "description": "For outgrowing constant switching and distraction, and growing into deep, unhurried focus.",
+          "sensitive": false,
+          "file": "csv/deep-work.csv",
+          "lines": 92,
+          "firstLine": "Welcome. Over about ninety days you will get one short note a day to help you step away from constant switching and grow into calm, unhurried focus."
+        },
+        {
+          "slug": "second-language",
+          "title": "Becoming someone who speaks another language",
+          "description": "For learning a new language as an adult, one small daily habit at a time.",
+          "sensitive": false,
+          "file": "csv/second-language.csv",
+          "lines": 92,
+          "firstLine": "Welcome. For roughly ninety days you will receive one short note a day to help a new language settle into your life, a few minutes and one small habit at a time."
+        },
+        {
+          "slug": "new-language-of-feelings",
+          "title": "Naming your feelings",
+          "description": "For outgrowing \"fine\" and \"stressed\", and learning to notice and name what you actually feel.",
+          "sensitive": false,
+          "file": "csv/new-language-of-feelings.csv",
+          "lines": 92,
+          "firstLine": "Welcome. For about ninety days you will get one short note a day to help you move past fine and stressed, and find words for what you actually feel."
+        },
+        {
+          "slug": "digital-creator",
+          "title": "Sharing your work publicly for the first time",
+          "description": "For outgrowing the fear of being seen and putting your writing, art or ideas out into the world.",
+          "sensitive": false,
+          "file": "csv/digital-creator.csv",
+          "lines": 92,
+          "firstLine": "Welcome. Over about ninety days you will get one short note a day to help you share your writing, art or ideas with the world, a little at a time."
+        },
+        {
+          "slug": "playful-adult",
+          "title": "Letting yourself play again as an adult",
+          "description": "For outgrowing all-work seriousness and making room for fun, silliness and play.",
+          "sensitive": false,
+          "file": "csv/playful-adult.csv",
+          "lines": 92,
+          "firstLine": "Welcome. Over about ninety days you will get one short note a day to help you make room for fun, silliness and play again."
+        }
+      ]
+    },
+    {
+      "date": "2026-11-20-run11",
+      "topics": [
+        {
+          "slug": "self-trust",
+          "title": "Trusting your own judgement again",
+          "description": "For outgrowing second-guessing and reliance on others' approval, and learning to trust your own judgement again.",
+          "sensitive": false,
+          "file": "csv/self-trust.csv",
+          "lines": 92,
+          "firstLine": "Welcome. Across roughly ninety days you will receive one brief note each day to help you listen to your own judgement again and act on it with growing confidence."
+        },
+        {
+          "slug": "clutter-free",
+          "title": "Letting go of things you no longer need",
+          "description": "For outgrowing a cluttered home and the habit of keeping things \"just in case\", one small decision at a time.",
+          "sensitive": false,
+          "file": "csv/clutter-free.csv",
+          "lines": 92,
+          "firstLine": "Welcome. During the next ninety or so days you will get one short daily note to help you let go of things you no longer need and enjoy a lighter home."
+        },
+        {
+          "slug": "reliable-friend",
+          "title": "Becoming someone who shows up for friends",
+          "description": "For outgrowing flakiness and drifting contact, and becoming a friend people can count on.",
+          "sensitive": false,
+          "file": "csv/reliable-friend.csv",
+          "lines": 92,
+          "firstLine": "Welcome. Over about ninety days you will get one short note a day to help you become the kind of friend people can count on, in small, steady ways."
+        },
+        {
+          "slug": "open-minded",
+          "title": "Changing your mind gracefully",
+          "description": "For outgrowing the need to be right, and learning to hold views lightly and update them without shame.",
+          "sensitive": false,
+          "file": "csv/open-minded.csv",
+          "lines": 92,
+          "firstLine": "Welcome. For roughly ninety days you will receive one short note a day to help you hold your views a little more lightly and change your mind with grace."
+        },
+        {
+          "slug": "rest-without-guilt",
+          "title": "Taking a real day off",
+          "description": "For outgrowing guilt about resting, and learning to take proper days off without earning them first.",
+          "sensitive": false,
+          "file": "csv/rest-without-guilt.csv",
+          "lines": 92,
+          "firstLine": "Welcome. Across roughly ninety days you will receive one short note a day to help you take real days off, and to rest without needing to earn it first."
+        },
+        {
+          "slug": "local-roots",
+          "title": "Becoming part of your neighbourhood",
+          "description": "For outgrowing anonymity where you live and slowly becoming a familiar, connected neighbour.",
+          "sensitive": false,
+          "file": "csv/local-roots.csv",
+          "lines": 92,
+          "firstLine": "Welcome. For the next ninety days or so, one short note a day will help you put down roots where you live and slowly become part of your neighbourhood."
+        }
+      ]
+    },
+    {
+      "date": "2026-11-20-run12",
+      "topics": [
+        {
+          "slug": "caregiver-self",
+          "title": "Keeping yourself while caring for a parent",
+          "description": "For staying yourself while caring for an ageing or unwell parent: rest, help, limits and a life of your own.",
+          "sensitive": false,
+          "file": "csv/caregiver-self.csv",
+          "lines": 92,
+          "firstLine": "For the next ninety days or so, one short note a day will keep you company while you care for a parent, and help you hold on to the person you are outside that role."
+        },
+        {
+          "slug": "sober-curious",
+          "title": "Becoming someone who drinks less",
+          "description": "For drinking less, or not at all, out of curiosity rather than fear. Not medical advice.",
+          "sensitive": false,
+          "file": "csv/sober-curious.csv",
+          "lines": 92,
+          "firstLine": "Hello. Over the next three months, a daily note will help you become someone who drinks less, at your own pace. This is not medical advice; if stopping feels hard or unsafe, please speak to a doctor first."
+        },
+        {
+          "slug": "quiet-confidence",
+          "title": "Feeling confident without being loud",
+          "description": "For quieter people learning to take up space, speak up and trust their own steady presence.",
+          "sensitive": false,
+          "file": "csv/quiet-confidence.csv",
+          "lines": 92,
+          "firstLine": "Welcome. For about ninety days, a short note each day will help you feel sure of yourself without needing to be the loudest person in the room."
+        },
+        {
+          "slug": "letter-writer",
+          "title": "Becoming someone who keeps in touch",
+          "description": "For becoming the friend and relative who reaches out first, with messages, calls and the odd letter.",
+          "sensitive": false,
+          "file": "csv/letter-writer.csv",
+          "lines": 92,
+          "firstLine": "Hi. For the next ninety days, a small daily note will help you become someone who keeps in touch with the people who matter, through messages, calls and the occasional letter."
+        },
+        {
+          "slug": "less-reactive-online",
+          "title": "Stepping back from online arguments",
+          "description": "For outgrowing the pull of comment-section fights and spending your attention where it matters.",
+          "sensitive": false,
+          "file": "csv/less-reactive-online.csv",
+          "lines": 92,
+          "firstLine": "Welcome. Over roughly ninety days, a short daily note will help you step back from online arguments and spend your attention on what matters to you."
+        },
+        {
+          "slug": "after-friendship-ends",
+          "title": "Moving on when a friendship ends",
+          "description": "For grieving a friendship that has ended and opening up to the friendships ahead.",
+          "sensitive": false,
+          "file": "csv/after-friendship-ends.csv",
+          "lines": 92,
+          "firstLine": "Hello. For about ninety days, a gentle note each day will keep you company as you move on from a friendship that has ended, and help you open up to the friendships ahead."
+        }
+      ]
+    }
+  ]
+}
