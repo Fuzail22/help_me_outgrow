@@ -121,3 +121,64 @@ test('own topic: bought, created on My topic, and offered when choosing a topic'
   assert.deepEqual(p.errors, []);
   await p.context.close();
 });
+
+test('times chosen for a topic with more allowed are not carried to one with fewer (Back, or a fresh visit)', async () => {
+  const p = await person('Switcher', '/upgrade', { push: true });
+  await buy(p.page, 'One more notification a day', 'Loss');
+  await p.page.getByRole('heading', { name: 'Thank you' }).waitFor();
+  // How many time fields show, once the page has settled (it fits the times to the topic just after rendering).
+  const times = async () => { await p.page.waitForTimeout(400); return p.page.locator('input[type="time"]').count(); };
+  // 4 times on Loss, then Back and another topic: it allows 3, so only 3 times are kept, and the page says so.
+  await p.page.goto(`${APP}/start`);
+  await p.page.locator('.finder').getByRole('button', { name: /^Loss/ }).click();
+  await addTimesUpTo(p.page, 4);
+  assert.equal(await times(), 4);
+  await p.page.getByRole('button', { name: 'Back' }).click();
+  await p.page.locator('.finder').getByRole('button', { name: /^Burnt out/ }).click();
+  await p.page.getByText('(up to 3 a day)').waitFor();
+  assert.equal(await times(), 3, 'the 4th time is dropped for a topic that allows 3');
+  await p.page.getByText(/allows up to 3 a day/).waitFor();
+  // The same from a fresh visit: the remembered choices are fitted to the topic picked now.
+  await p.page.getByRole('button', { name: 'Back' }).click();
+  await p.page.locator('.finder').getByRole('button', { name: /^Loss/ }).click();
+  while (await times() < 4) await p.page.getByRole('button', { name: '+ Add another time' }).click();
+  await p.page.goto(`${APP}/manage`); await p.page.goto(`${APP}/start`);
+  await p.page.locator('.finder').getByRole('button', { name: /^Low mood/ }).click();
+  await p.page.getByText('(up to 3 a day)').waitFor();
+  assert.equal(await times(), 3);
+  // And it goes through to the end.
+  const res = await finishOnboarding(p.page);
+  assert.equal(res.status(), 201, await res.text());
+  assert.equal(new Set((await res.json()).slots.map((s) => s.time)).size, 3);
+  assert.deepEqual(p.errors, []);
+  await p.context.close();
+});
+
+test('if the limit drops mid-way (a purchase revoked), the last step sends the person back to the times, with why', async () => {
+  const p = await person('Revoked', '/upgrade', { push: true });
+  await buy(p.page, 'One more notification a day', 'Loss');
+  await p.page.getByRole('heading', { name: 'Thank you' }).waitFor();
+  await p.page.goto(`${APP}/start`);
+  await p.page.locator('.finder').getByRole('button', { name: /^Loss/ }).click();
+  await addTimesUpTo(p.page, 4);
+  await p.page.getByRole('button', { name: 'Continue' }).click();
+  await p.page.getByRole('radio', { name: '1 week' }).click();
+  await p.page.getByRole('button', { name: 'Continue' }).click();
+  await p.page.getByRole('checkbox').check();
+  // Meanwhile the owner revokes the purchase.
+  const o = await person('Owner', '/admin');
+  await o.page.getByRole('heading', { name: 'Overview' }).waitFor();
+  const call = (m, path) => o.page.evaluate(async ({ m, path }) => (await fetch(`/api/admin${path}`, { method: m, headers: { 'x-admin': '1' } })).text(), { m, path });
+  const users = JSON.parse(await call('GET', '/users?q=revoked@')).users;
+  const person_ = JSON.parse(await call('GET', `/users/${users[0].id}`));
+  await call('DELETE', `/users/${users[0].id}/entitlements/${person_.entitlements.find((e) => e.source === 'purchase')._id}`);
+  await o.context.close();
+  await p.page.getByRole('button', { name: 'Turn on notifications' }).click();
+  await p.page.getByRole('heading', { name: 'When should a note arrive?' }).waitFor();
+  await p.page.getByText('“Loss” allows up to 3 a day.').waitFor();
+  assert.equal(await p.page.locator('input[type="time"]').count(), 3);
+  const res = await finishOnboarding(p.page);
+  assert.equal(res.status(), 201, await res.text());
+  assert.deepEqual(p.errors, []);
+  await p.context.close();
+});

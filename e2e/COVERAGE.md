@@ -17,6 +17,8 @@ platform, real browser, test checkout). Add a row when you add an option; a row 
 | Notification permission blocked | first-cut: a blocked permission prompt |
 | iPhone: Add to Home Screen guide, iOS too old, "I would use this on my iPhone", Home Screen app flow | iphone |
 | Times allowed follow paid and earned extras (not the base 3) | purchases-in-use: one more a day …; paid-products: bundle |
+| Times chosen for a topic with more allowed are trimmed for one with fewer (Back, or a remembered draft) | purchases-in-use: times … not carried |
+| The limit drops mid-way: the last step goes back to the times with why | purchases-in-use: if the limit drops mid-way |
 | Topics shown only to some groups or people; only their groups' topics | audiences; groups-only |
 
 ## Notes and the quote page
