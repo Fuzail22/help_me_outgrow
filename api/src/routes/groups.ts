@@ -67,11 +67,11 @@ export function groupAdminRoutes(ctx: Ctx) {
       const members = await ctx.store.groupMembers.find({ groupId: g._id }, { sort: { addedAt: -1 } });
       const users = new Map((await ctx.store.users.find({ _id: { $in: members.map((m) => m.userId) } })).map((u) => [u._id, u]));
       const topics = await ctx.store.topicAudiences.find({ mode: 'restricted', groupIds: g._id });
-      const titles = new Map((await ctx.platform.topics()).map((t) => [t._id, t.title]));
+      const info = new Map((await ctx.platform.topics()).map((t) => [t._id, t]));
       res.json({
         group: g,
         members: members.filter((m) => users.has(m.userId)).map((m) => ({ id: m.userId, email: users.get(m.userId)!.email, name: users.get(m.userId)!.name, addedAt: m.addedAt, addedBy: m.addedBy })),
-        topics: topics.map((t) => ({ id: t._id, title: titles.get(t._id) ?? t._id })),
+        topics: topics.map((t) => ({ id: t._id, title: info.get(t._id)?.title ?? t._id, visibility: info.get(t._id)?.visibility ?? 'private' })),
       });
     }));
     api.patch(`${A}/groups/:id`, need('editor'), h(async (req, res) => {
@@ -120,7 +120,7 @@ export function groupAdminRoutes(ctx: Ctx) {
       const topic = (await ctx.platform.topics()).find((t) => t._id === req.params.id);
       if (!topic) throw new HttpError(404, 'not_found', 'Topic not found');
       const curated = topic.slug !== JOURNAL_TOPIC_SLUG && !(await ctx.store.ownTopics.count({ platformTopicId: topic._id }));
-      res.json({ ...(await audienceViews(ctx, [topic._id]))(topic._id), curated });
+      res.json({ ...(await audienceViews(ctx, [topic._id]))(topic._id), curated, visibility: topic.visibility });
     }));
     /** Public (everyone) or restricted to groups and/or people. Only curated topics: not the journal, not people's own. */
     api.put(`${A}/topics/:id/audience`, need('editor'), h(async (req, res) => {

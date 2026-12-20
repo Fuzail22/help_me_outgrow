@@ -201,8 +201,9 @@ function AudienceEditor({ id }: { id: string }) {
   const [draft, setDraft] = useState<Audience | null>(null);
   const [groups, setGroups] = useState<GroupRow[]>([]);
   const [state, setState] = useState<{ error?: string; ok?: boolean; refused?: boolean }>({});
+  const [visibility, setVisibility] = useState<'public' | 'private'>('public');
   useEffect(() => {
-    admin<Audience & { curated: boolean }>('GET', `/topics/${id}/audience`).then(({ curated, ...a }) => { if (!curated) return setState({ refused: true }); setSaved(a); setDraft(a); }).catch(() => setState({ refused: true }));
+    admin<Audience & { curated: boolean; visibility?: 'public' | 'private' }>('GET', `/topics/${id}/audience`).then(({ curated, visibility: v, ...a }) => { if (!curated) return setState({ refused: true }); setVisibility(v ?? 'public'); setSaved(a); setDraft(a); }).catch(() => setState({ refused: true }));
     void admin<{ groups: GroupRow[] }>('GET', '/groups').then((r) => setGroups(r.groups));
   }, [id]);
   if (state.refused || !draft || !saved) return null;
@@ -218,6 +219,7 @@ function AudienceEditor({ id }: { id: string }) {
   return (
     <section className="audience-box" aria-labelledby="audience-h">
       <h2 id="audience-h">Who sees this topic</h2>
+      {visibility === 'private' && <div className="callout warn" role="alert"><strong>This topic is private, so nobody can see it yet, whoever is chosen below.</strong> Use “Make public” on the Topics list; then it is shown to the audience you pick here.</div>}
       <label className="check"><input type="radio" name="aud" checked={draft.mode === 'public'} onChange={() => setDraft({ ...draft, mode: 'public' })} /><span>Everyone</span></label>
       <label className="check"><input type="radio" name="aud" checked={draft.mode === 'restricted'} onChange={() => setDraft({ ...draft, mode: 'restricted' })} /><span>Only chosen groups and people (hidden from everyone else)</span></label>
       {draft.mode === 'restricted' && (
