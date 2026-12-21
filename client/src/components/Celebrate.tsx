@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+/** Fired after a pick in the celebration, so a page showing levels (Grow with us) refreshes behind the dialog. */
+export const GROWTH_CHANGED = 'hmo:growth-changed';
+/** Fired by the Grow page when its fresh read found a level to celebrate, so the dialog opens without waiting. */
+export const GROWTH_CHECKED = 'hmo:growth-checked';
 import { Link, useLocation } from 'react-router-dom';
 import { growth, VAVP_TEXT, TASK_TEXT, type Growth, type Vavp } from '../lib/growth';
 import { app, type AppTopic } from '../lib/ns';
@@ -60,7 +64,11 @@ export function Celebrate() {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (!user || pathname.startsWith('/admin') || pathname.startsWith('/r/')) return;
-    growth.get().then((x) => { if (x.celebrate.length) { setG(x); app.limits().then((l) => setTopics(l.topics)).catch(() => undefined); } }).catch(() => undefined);
+    const check = (x: Growth) => { if (x.celebrate.length) { setG(x); app.limits().then((l) => setTopics(l.topics)).catch(() => undefined); } };
+    growth.get().then(check).catch(() => undefined);
+    const f = (e: Event) => { const x = (e as CustomEvent<Growth>).detail; if (x) check(x); };
+    window.addEventListener(GROWTH_CHECKED, f);
+    return () => window.removeEventListener(GROWTH_CHECKED, f);
   }, [user, pathname]);
   useEffect(() => {
     if (!g || !dialog.current || dialog.current.open) return;
@@ -77,7 +85,7 @@ export function Celebrate() {
       <Unlock open={opened} />
       <h2 id="celebrate-title">Level {level} reached</h2>
       <p>Thank you for helping help me outgrow grow. You did it by: {l.tasks.filter((t) => t.have >= t.count).map((t) => TASK_TEXT[t.type](t.count).toLowerCase()).join(', or ')}.</p>
-      <PickChoices g={g} level={level} topics={topics} onPicked={(next) => setG({ ...next, celebrate: g.celebrate })} />
+      <PickChoices g={g} level={level} topics={topics} onPicked={(next) => { setG({ ...next, celebrate: g.celebrate }); window.dispatchEvent(new CustomEvent(GROWTH_CHANGED)); }} />
       <div className="actions left"><button className="btn secondary" onClick={close}>{l.pick || g.levels.find((x) => x.level === level)?.pick ? 'Done' : 'Later'}</button><Link className="link" to="/growth" onClick={close}>See all levels</Link></div>
     </dialog>
   );

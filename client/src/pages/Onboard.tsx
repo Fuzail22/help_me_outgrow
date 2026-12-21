@@ -48,6 +48,7 @@ export function Onboard() {
   const [open, setOpen] = useState<AppTopic[] | null>(null);
   const [followed, setFollowed] = useState<{ topicId: string; startDate: string }[]>([]);
   useEffect(() => {
+    if (user === undefined) return; // still checking the session: show nothing yet rather than the wrong list
     if (user) { setMine(null); app.limits().then((l) => { setLim(l); setMine(l.topics); }).catch(() => setLoadError(true)); app.enrolments().then(setFollowed).catch(() => undefined); }
     else { setMine(null); app.publicTopics().then(setOpen).catch(() => setLoadError(true)); }
   }, [user]);
@@ -58,8 +59,8 @@ export function Onboard() {
   }, []);
   useEffect(() => { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); }, [draft]);
 
-  const topicList = (user ? mine : open) ?? [];
-  const topicsReady = (user ? mine : open) !== null;
+  const topicList = (user === undefined ? null : user ? mine : open) ?? [];
+  const topicsReady = user !== undefined && (user ? mine : open) !== null;
   const topic = useMemo(() => topicList.find((t) => t.id === draft.topicId) ?? null, [topicList, draft.topicId]);
   const slots = toSlots(draft.days, draft.times);
   // An end date chosen to fit a short topic wins over the duration chips.
@@ -78,6 +79,19 @@ export function Onboard() {
     return { needed, available, endDate: lastFittingEnd(sl, start, end, available), timesPerDay: Math.ceil((needed / perDayTimes) * fewer) <= available ? fewer : null };
   };
   const tooShort = fits(draft);
+  // Times chosen for one topic (or remembered from an earlier visit) can be more than the topic picked now allows:
+  // keep the first ones that fit, and say so. Only once this person's own limits are known (signed in: theirs; signed
+  // out: the base), so a paid or earned extra time is never cut by mistake.
+  const [fitNote, setFitNote] = useState<string | null>(null);
+  const limitsKnown = user === undefined ? false : user ? !!lim : !!pub;
+  useEffect(() => { setFitNote(null); }, [topic?.id]); // runs before the check below
+  useEffect(() => {
+    if (!topic || !limitsKnown) return;
+    if (draft.times.length > maxTimes) {
+      setDraft((d) => ({ ...d, times: d.times.slice(0, maxTimes), endDate: null }));
+      setFitNote(`“${topic.title}” allows up to ${maxTimes} a day, so your first ${maxTimes} ${maxTimes === 1 ? 'time is' : 'times are'} kept.`);
+    }
+  }, [topic?.id, maxTimes, limitsKnown, draft.times.length]);
   const support = ns.detectSupport();
 
   const afterSignIn = () => setStep('permission');
@@ -114,6 +128,8 @@ export function Onboard() {
         setEnrolment(await app.createEnrolment({ topicId: draft.topicId!, slots, timezone: draft.timezone, endDate, ...(draft.loop ? { loop: true } : {}) }) as any);
       } catch (e: any) {
         if (e.code === 'already_enrolled') { sessionStorage.removeItem(DRAFT_KEY); navigate('/manage?already=1'); return; }
+        // The server checks the limit again: if it is lower than the page thought, go back to the times with why.
+        if (e.code === 'too_many_slots') { const max = e.details?.max ?? maxTimes; setDraft((d) => ({ ...d, times: d.times.slice(0, max) })); setFitNote(`“${topic?.title}” allows up to ${max} a day. Your first ${max} ${max === 1 ? 'time is' : 'times are'} kept; check them and continue.`); setStep('times'); return; }
         if (e.code === 'slot_too_close') { setProblem({ kind: 'error', message: `You already get a note at ${e.details?.conflictsWith} on another topic. Notes need to be at least ${e.details?.gap} minutes apart: go back and pick another time.` }); return; }
         if (e.code === 'not_enough_quotes') { setShort({ needed: e.details.needed, available: e.details.available, endDate: e.details.options.endDate, timesPerDay: e.details.options.timesPerDay }); setStep('duration'); return; }
         throw e;
@@ -160,9 +176,10 @@ export function Onboard() {
           <h1>When should a note arrive?</h1>
           <p className="muted">For “{topic.title}”. Choose moments when a few kind words would help most.</p>
           <SchedulePicker days={draft.days} times={draft.times} maxTimes={maxTimes} onChange={(v) => setDraft({ ...draft, ...v, endDate: null })} />
+          {fitNote && <p className="callout" role="status">{fitNote}</p>}
           <div className="actions">
             <button className="btn secondary" onClick={() => setStep('topic')}>Back</button>
-            <button className="btn primary" disabled={!scheduleValid(draft.days, draft.times)} onClick={() => { void ns.track('slots_picked', { days: draft.days.length, times: draft.times.length }); setStep('duration'); }}>Continue</button>
+            <button className="btn primary" disabled={!scheduleValid(draft.days, draft.times) || draft.times.length > maxTimes} onClick={() => { void ns.track('slots_picked', { days: draft.days.length, times: draft.times.length }); setStep('duration'); }}>Continue</button>
           </div>
         </>
       )}

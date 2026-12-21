@@ -19,10 +19,11 @@ const ratingsCache = new Map<string, { n: number; at: number }>();
 const RATINGS_TTL_MS = 60_000;
 export const forgetRatings = (userId: string) => ratingsCache.delete(userId);
 
-export async function countsFor(ctx: Ctx, user: User): Promise<Counts> {
+/** `fresh`: read ratings from the platform now (the Grow page), not the copy kept for a minute (every other page). */
+export async function countsFor(ctx: Ctx, user: User, opts: { fresh?: boolean } = {}): Promise<Counts> {
   const cached = ratingsCache.get(user._id);
   let ratings: number;
-  if (cached && ctx.now().getTime() - cached.at < RATINGS_TTL_MS) ratings = cached.n;
+  if (cached && !opts.fresh && ctx.now().getTime() - cached.at < RATINGS_TTL_MS) ratings = cached.n;
   else {
     ratings = await ctx.platform.summary(user._id).then((s) => s.rated, () => cached?.n ?? 0);
     ratingsCache.set(user._id, { n: ratings, at: ctx.now().getTime() });
@@ -45,8 +46,8 @@ export function optionsAt(g: GrowthSettings, level: number): { vavp: VavpId; amo
 }
 
 /** Records every level now reached (in order: level 2 needs level 1). Returns all unlocks. */
-export async function evaluate(ctx: Ctx, user: User): Promise<{ unlocks: LevelUnlock[]; counts: Counts; growth: GrowthSettings }> {
-  const [growth, counts] = await Promise.all([getSettings(ctx, 'growth'), countsFor(ctx, user)]);
+export async function evaluate(ctx: Ctx, user: User, opts: { fresh?: boolean } = {}): Promise<{ unlocks: LevelUnlock[]; counts: Counts; growth: GrowthSettings }> {
+  const [growth, counts] = await Promise.all([getSettings(ctx, 'growth'), countsFor(ctx, user, opts)]);
   const have = new Map((await ctx.store.levelUnlocks.find({ userId: user._id })).map((u) => [u.level, u]));
   for (const l of growth.levels) {
     if (have.has(l.level)) continue;
@@ -61,8 +62,8 @@ export async function evaluate(ctx: Ctx, user: User): Promise<{ unlocks: LevelUn
   return { unlocks: [...have.values()].sort((a, b) => a.level - b.level), counts, growth };
 }
 
-export async function growthView(ctx: Ctx, user: User) {
-  const { unlocks, counts, growth } = await evaluate(ctx, user);
+export async function growthView(ctx: Ctx, user: User, opts: { fresh?: boolean } = {}) {
+  const { unlocks, counts, growth } = await evaluate(ctx, user, opts);
   const byLevel = new Map(unlocks.map((u) => [u.level, u]));
   const reached = unlocks.length ? Math.max(...unlocks.map((u) => u.level)) : 0;
   const pending = await ctx.store.refProofs.find({ userId: user._id }, { sort: { createdAt: -1 }, limit: 10 });

@@ -62,7 +62,7 @@ export async function startStack({ quiet = true } = {}) {
     // 4. Thin backend.
     run('api', join(HMO, 'api', 'node_modules', '.bin', 'tsx'), ['src/index.ts'], join(HMO, 'api'), {
       PORT: String(PORTS.api), SESSION_SECRET: randomBytes(32).toString('hex'), APP_ORIGIN: APP, PLATFORM_API_URL: PLATFORM,
-      PLATFORM_SECRET_KEY: tenant.secretKey, DEV_LOGIN: '1', PAYMENTS_MOCK: '1', ADMIN_OWNER_EMAIL: 'owner@dev.invalid', PUBLIC_URL: `http://localhost:${PORTS.api}`,
+      PLATFORM_SECRET_KEY: tenant.secretKey, DEV_LOGIN: '1', PAYMENTS_MOCK: '1', DEV_CLOCK: '1', ADMIN_OWNER_EMAIL: 'owner@dev.invalid', PUBLIC_URL: `http://localhost:${PORTS.api}`,
       ...(process.env.HMO_API_EXTRA_ENV ? JSON.parse(process.env.HMO_API_EXTRA_ENV) : {}),
     });
     await waitFor(`http://localhost:${PORTS.api}/auth/healthz`);
@@ -76,6 +76,8 @@ export async function startStack({ quiet = true } = {}) {
     return {
       tenant, push, logs, stop,
       /** Run one scheduler pass as if the time were `at` (ISO), and wait for the sends to finish. */
+      /** Moves the app's api clock `days` ahead of real time (0 resets). The platform's clock is separate (tick). */
+      apiClock: async (days) => (await fetch(`http://localhost:${PORTS.api}/__dev/clock?days=${days}`, { method: 'POST', headers: { origin: APP } })).json(),
       tick: async (at) => (await fetch(`${PLATFORM}/__dev/tick${at ? `?at=${encodeURIComponent(at)}` : ''}`, { method: 'POST' })).json(),
       stats: async () => (await fetch(`${PLATFORM}/v1/stats`, { headers: secret })).json(),
     };

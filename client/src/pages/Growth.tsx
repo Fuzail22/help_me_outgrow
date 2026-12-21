@@ -4,7 +4,7 @@ import { growth, TASK_TEXT, VAVP_TEXT, type Growth as G } from '../lib/growth';
 import { app, type AppTopic } from '../lib/ns';
 import { useSession } from '../lib/session';
 import { SignIn } from '../components/SignIn';
-import { PickChoices, Unlock } from '../components/Celebrate';
+import { GROWTH_CHANGED, GROWTH_CHECKED, PickChoices, Unlock } from '../components/Celebrate';
 import { deviceId, rememberRef } from '../lib/device';
 
 /** /growth: earn more by adding value — levels, tasks, your referral link, and what each level unlocks. */
@@ -14,7 +14,8 @@ export function Growth() {
   const [topics, setTopics] = useState<AppTopic[]>([]);
   const [copied, setCopied] = useState(false);
   const [sent, setSent] = useState(false);
-  useEffect(() => { if (user) { void growth.get().then(setG); void app.limits().then((l) => setTopics(l.topics)); } }, [user]);
+  useEffect(() => { if (user) { void growth.get(true).then((x) => { setG(x); if (x.celebrate.length) window.dispatchEvent(new CustomEvent(GROWTH_CHECKED, { detail: x })); }); void app.limits().then((l) => setTopics(l.topics)); } }, [user]);
+  useEffect(() => { const f = () => { if (user) void growth.get().then(setG); }; window.addEventListener(GROWTH_CHANGED, f); return () => window.removeEventListener(GROWTH_CHANGED, f); }, [user]);
   if (user === undefined) return <p className="muted" aria-busy="true">Loading…</p>;
   if (!user) return <section><h1>Grow with us</h1><p>Sign in to see your level and your referral link.</p><SignIn onSignedIn={setUser} /></section>;
   if (!g) return <p className="muted" aria-busy="true">Loading…</p>;
