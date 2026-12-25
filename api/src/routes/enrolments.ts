@@ -49,6 +49,8 @@ export async function prepareCreate(ctx: Ctx, user: User, input: z.infer<typeof 
 
 export async function commitCreate(ctx: Ctx, user: User, p: Awaited<ReturnType<typeof prepareCreate>>): Promise<PlatformEnrolment> {
   const e = await ctx.platform.createEnrolment(user._id, p.body);
+  // G16: the first course ever, for counting what each campaign link brought (no platform call per person later).
+  if (!user.firstCourseAt) await ctx.store.users.updateOne({ _id: user._id, firstCourseAt: null }, { $set: { firstCourseAt: ctx.now() } }).catch(() => undefined);
   // The "choose what's next" button needs the enrolment's id, which exists only now.
   return ctx.platform.patchEnrolment(user._id, e.id, { endingNotice: await endingNoticeFor(ctx, e.id, p.notice) });
 }

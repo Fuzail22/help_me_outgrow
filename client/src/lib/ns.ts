@@ -33,7 +33,7 @@ export const auth = {
   google: (credential: string) => api<{ user: User }>('POST', '/auth/google', { credential, ...arrival() }).then((r) => { clearToken(); return r.user; }),
   dev: (name: string) => api<{ user: User }>('POST', '/auth/dev', { name, ...arrival() }).then((r) => { clearToken(); return r.user; }),
   /** Zoho signs in by redirecting away and back; the api sets the session and returns to `next`. */
-  zohoUrl: (next: string) => `${API}/auth/zoho/start?next=${encodeURIComponent(next)}&deviceId=${encodeURIComponent(arrival().deviceId)}${arrival().ref ? `&ref=${arrival().ref}` : ''}`,
+  zohoUrl: (next: string) => `${API}/auth/zoho/start?next=${encodeURIComponent(next)}&deviceId=${encodeURIComponent(arrival().deviceId)}${arrival().ref ? `&ref=${arrival().ref}` : ''}${arrival().campaign ? `&campaign=${encodeURIComponent(JSON.stringify(arrival().campaign))}` : ''}`,
   logout: () => api<null>('POST', '/auth/logout').then(clearToken),
   deleteAccount: () => api<null>('DELETE', '/auth/me').then(clearToken),
 };

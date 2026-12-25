@@ -179,3 +179,4 @@ button.tag { cursor: pointer; } .tag .link { color: inherit; text-decoration: no
 .tally ol li, .tally ul.plain li { display: list-item; }
 .tally-key { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tally-bar { height: 8px; border-radius: 4px; background: var(--accent); min-width: 2px; } .tally-n { color: var(--muted); font-variant-numeric: tabular-nums; }
 .badge + .badge, code + .badge { margin-left: 6px; }
+.campaign-form .field { min-width: 150px; } .campaigns-table td:nth-child(5) { min-width: 200px; }
