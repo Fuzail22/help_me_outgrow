@@ -359,3 +359,26 @@ the upgrade catalogue, suggestions (G14) and new courses all follow it. Signed-o
 `{ scope, groupsOnly: { on, because: { kind: 'person' } | { kind: 'group', groups } | null }, topics }`;
 `GET /api/admin/users/:id` adds the same as `topicAccess`, so the People page shows the setting, why, and the topics
 the person can choose now.
+
+## G16. Campaign links (admin → Campaign links)
+
+**Owner's decisions (25 Dec 2026)**: one link per placement (a reel, a WhatsApp group, a newsletter…), kept in the app's
+database for admins and maintainers; channels Instagram, WhatsApp, YouTube, Facebook, LinkedIn, X, email and custom ones
+with a named medium; every link carries `utm_source`, `utm_medium` and `utm_campaign` and opens the home page.
+
+**Data**: `CampaignLink { source (unique), medium, campaign, channel, placement ("where it went"), postedAt, notes,
+createdBy, createdAt, archivedAt }`. Source, medium and campaign never change once made (the link may be out), so a change
+is a new link; placement, date and notes can be edited; links are archived, not deleted. `CampaignHit { _id source|day,
+visits }` counts visits per day with no visitor id. `User.arrivedVia { source, medium, campaign, at }` is set only when
+the account is created (first touch); `User.firstCourseAt` is set when the person first starts a course.
+
+**Capture** (`client/src/main.tsx`, `lib/device.ts`): a page opened with `utm_source` remembers the campaign for 30 days
+(the first link wins) and sends one `POST /api/campaigns/hit` per browser session. Sign-in (Google, Zoho, dev) sends the
+remembered campaign with the device id and referral code; junk values are dropped. A browser sending Global Privacy
+Control is counted in visits but its campaign is not sent with the sign-in.
+
+**What each link brought** (`GET /api/admin/campaigns`, viewer and up): visits, sign-ups (accounts whose first touch is
+the link), first courses, paying people and revenue by currency; plus sources seen with no link ("Arrivals from unknown
+links") so they can be registered. `GET …/suggest?channel&kind` gives the next free source (`ig_reel1`, `ig_reel2` …).
+`POST /api/admin/campaigns` and `PATCH /:id` (editors and up) make and edit links; every change is audited
+(`campaign.create`, `.update`, `.archive`, `.unarchive`).
