@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { randomBytes } from 'node:crypto';
+import { createServer } from 'node:net';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const HMO = resolve(here, '..');
@@ -29,6 +30,17 @@ async function waitFor(url, ok = (r) => r.status < 500, ms = 30000) {
   }
 }
 
+/** Resolves once nothing listens on `port` (checked by binding it), or throws after `ms`. */
+async function untilFree(port, ms = 15000) {
+  const end = Date.now() + ms;
+  for (;;) {
+    const free = await new Promise((r) => { const srv = createServer().once('error', () => r(false)).once('listening', () => srv.close(() => r(true))).listen(port, '0.0.0.0'); });
+    if (free) return;
+    if (Date.now() > end) throw new Error(`port ${port} is still in use (an earlier test stack still running?)`);
+    await new Promise((r) => setTimeout(r, 200));
+  }
+}
+
 export async function startStack({ quiet = true } = {}) {
   const { startMockPushService } = await import(pathToFileURL(join(NS, 'tools', 'mock-push-service.mjs')).href);
   const push = await startMockPushService();
@@ -41,8 +53,19 @@ export async function startStack({ quiet = true } = {}) {
     p.stdout.on('data', sink); p.stderr.on('data', sink);
     procs.push(p); return p;
   };
-  const stop = async () => { for (const p of procs) p.kill('SIGTERM'); await push.close(); rmSync(dir, { recursive: true, force: true }); };
+  // Wait for every server to exit (SIGKILL after 5 s) and its port to be free, so the next test file's stack cannot
+  // find this one still answering its health checks and then lose it a moment later.
+  const stop = async () => {
+    await Promise.all(procs.map((p) => p.exitCode !== null || p.signalCode !== null ? null : new Promise((r) => {
+      const t = setTimeout(() => { p.kill('SIGKILL'); }, 5000); p.once('exit', () => { clearTimeout(t); r(); }); p.kill('SIGTERM');
+    })));
+    await push.close(); rmSync(dir, { recursive: true, force: true });
+    await Promise.all(Object.values(PORTS).map((port) => untilFree(port)));
+  };
 
+  // A port still held by an earlier run (a stack that was not stopped) would make the health checks below pass
+  // against the wrong servers: wait for it to be free first.
+  await Promise.all(Object.values(PORTS).map((port) => untilFree(port)));
   try {
     const platformEnv = {
       PORT: String(PORTS.platform), APP_ENV: 'test', MEMORY_STORE_FILE: join(dir, 'platform.json'),
