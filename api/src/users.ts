@@ -23,7 +23,7 @@ export async function normaliseUser(ctx: Ctx, u: User & { googleId?: string; id?
   }
 }
 
-export interface SignInInput { provider: Provider; sub: string; email: string; name: string; deviceId?: string | null; ref?: string | null }
+export interface SignInInput { provider: Provider; sub: string; email: string; name: string; deviceId?: string | null; ref?: string | null; campaign?: { source: string; medium?: string | null; campaign?: string | null } | null }
 
 /**
  * Finds the person by provider id; otherwise by verified email (so Google and Zoho with the same address are one
@@ -47,6 +47,8 @@ export async function signInUser(ctx: Ctx, input: SignInInput): Promise<{ user: 
         _id: newId('u_'), email, name: input.name, createdAt: ctx.now(), providers: { [input.provider]: input.sub }, deviceIds: [],
         referralCode: referralCode(),
         referredBy: owner ? { code: owner.referralCode, userId: owner._id, deviceId: input.deviceId ?? null, at: ctx.now() } : null,
+        // G16: first touch only, on the day the account is made (a later visit through another link changes nothing).
+        arrivedVia: input.campaign ? { source: input.campaign.source, medium: input.campaign.medium ?? null, campaign: input.campaign.campaign ?? null, at: ctx.now() } : null,
       };
       try { user = await ctx.store.users.insertOne(doc); created = true; } catch (e) {
         if (!(e instanceof DuplicateKeyError) || i > 3) throw e;

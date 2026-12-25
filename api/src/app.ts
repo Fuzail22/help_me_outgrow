@@ -13,6 +13,7 @@ import { journalAdminRoutes, journalRoutes } from './routes/journal.js';
 import { groupAdminRoutes } from './routes/groups.js';
 import { tagAdminRoutes } from './tags.js';
 import { insightAdminRoutes, insightRoutes } from './insights.js';
+import { campaignAdminRoutes, campaignRoutes } from './routes/campaigns.js';
 
 export function createApp(ctx: Ctx, opts: { extra?: (api: express.Router) => void } = {}) {
   const { config } = ctx;
@@ -53,7 +54,8 @@ export function createApp(ctx: Ctx, opts: { extra?: (api: express.Router) => voi
   upgradeRoutes(ctx, api);
   journalRoutes(ctx, api);
   insightRoutes(ctx, api);
-  adminRoutes(ctx, api, [proofAdminRoutes(ctx), topicAdminRoutes(ctx), orderAdminRoutes(ctx), journalAdminRoutes(ctx), groupAdminRoutes(ctx), tagAdminRoutes(ctx), insightAdminRoutes(ctx)]);
+  campaignRoutes(ctx, api);
+  adminRoutes(ctx, api, [proofAdminRoutes(ctx), topicAdminRoutes(ctx), orderAdminRoutes(ctx), journalAdminRoutes(ctx), groupAdminRoutes(ctx), tagAdminRoutes(ctx), insightAdminRoutes(ctx), campaignAdminRoutes(ctx)]);
   opts.extra?.(api);
   app.use(api);
 

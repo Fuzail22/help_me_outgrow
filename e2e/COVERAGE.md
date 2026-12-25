@@ -88,3 +88,9 @@ and refusals are covered by the api tests (`api/tests/g5-payments.test.ts`), and
 | Journal: write from a note, own-time reminders (Write now, Later), export | journal |
 | Journal: mood, delete one, older entries, "Journal on this", no reminders, delete everything | customer-options: journal |
 | Privacy, Terms, Pricing, Refunds, Contact | customer-options: small options |
+
+## Admin: campaign links
+
+| Option | Test |
+| --- | --- |
+| Make a link (suggested source, channel's medium; custom medium), used source refused, copy, open on a phone (one visit per session), sign up, course, purchase → the row's numbers; unknown source → register; edit where it went; archive; filter, sort | campaign-links |

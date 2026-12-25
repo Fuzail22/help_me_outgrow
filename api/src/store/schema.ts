@@ -16,7 +16,11 @@ export interface User {
    * set to that). `groups`: always only topics shared with their groups or with them. `all`: never limited this way.
    */
   topicScope?: TopicScope;
+  /** G16: the campaign link the account was created from (first touch only), and when they first started a course. */
+  arrivedVia?: CampaignTouch | null;
+  firstCourseAt?: Date | null;
 }
+export interface CampaignTouch { source: string; medium: string | null; campaign: string | null; at: Date }
 export type TopicScope = 'groups' | 'all';
 export type AdminRole = 'owner' | 'editor' | 'support' | 'viewer';
 export interface AdminUser { _id: Id; email: string; role: AdminRole; invitedBy: string | null; createdAt: Date; lastSignInAt: Date | null }
@@ -65,6 +69,16 @@ export interface Visitor {
   signals: Record<string, any>; topics: Record<string, number>; tags: Record<string, number>; searches: { words: string; at: Date }[];
   counts: { events: number; suggestionsShown: number; suggestionsClicked: number };
 }
+/**
+ * G16: a marketing link for one placement (a reel, a WhatsApp group, a newsletter…). Its UTM values are fixed once made,
+ * because the link may already be out; where it went, the date and notes can change. Archived, never deleted.
+ */
+export interface CampaignLink {
+  _id: Id; source: string; medium: string; campaign: string; channel: string; placement: string; postedAt: string | null;
+  notes: string; createdBy: string; createdAt: Date; archivedAt: Date | null;
+}
+/** Anonymous visits through a utm_source, counted per day (no visitor id). */
+export interface CampaignHit { _id: string /* source|YYYY-MM-DD */; source: string; day: string; visits: number }
 export interface TopicAudience { _id: string /* platform topic id */; mode: 'public' | 'restricted'; groupIds: Id[]; userIds: Id[]; updatedAt: Date; updatedBy: string }
 
 export interface Collections {
@@ -74,12 +88,13 @@ export interface Collections {
   journal: Collection<JournalEntry>; journalReminders: Collection<JournalReminder>; waitlist: Collection<Waitlist>;
   groups: Collection<Group>; groupMembers: Collection<GroupMember>; topicAudiences: Collection<TopicAudience>;
   topicTags: Collection<TopicTags>; noteTags: Collection<NoteTags>; visitors: Collection<Visitor>;
+  campaignLinks: Collection<CampaignLink>; campaignHits: Collection<CampaignHit>;
 }
 export interface Store extends Collections { close(): Promise<void> }
 
 export const INDEXES: Record<keyof Collections, IndexSpec[]> = {
   // 0.5 users have no referral code until they are next read (users.ts normaliseUser): unique among those that do.
-  users: [{ keys: ['email'] }, { keys: ['referralCode'], unique: true, uniqueWhenString: true }, { keys: ['providers.google'] }, { keys: ['providers.zoho'] }, { keys: ['referredBy.userId'] }],
+  users: [{ keys: ['arrivedVia.source'] }, { keys: ['email'] }, { keys: ['referralCode'], unique: true, uniqueWhenString: true }, { keys: ['providers.google'] }, { keys: ['providers.zoho'] }, { keys: ['referredBy.userId'] }],
   admins: [{ keys: ['email'], unique: true }],
   audit: [{ keys: ['ts'] }],
   settings: [],
@@ -99,6 +114,8 @@ export const INDEXES: Record<keyof Collections, IndexSpec[]> = {
   topicTags: [{ keys: ['tags'] }],
   noteTags: [{ keys: ['topicId'] }, { keys: ['tags'] }],
   // Forgotten a year after the last visit.
+  campaignLinks: [{ keys: ['source'], unique: true }],
+  campaignHits: [{ keys: ['source'] }],
   visitors: [{ keys: ['alias'], unique: true }, { keys: ['userId'] }, { keys: ['lastSeen'], ttlSeconds: 365 * 86400 }],
 };
 

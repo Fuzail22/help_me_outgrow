@@ -26,6 +26,7 @@ delivery policy (24 notifications a day per person, 15 minutes apart, 366 days a
 | Topic search for people: words, tags, tag chips, My recent | onboarding, `/next/:id`; `client/src/components/TopicFinder.tsx` |
 | Topic suggestions from device and app data (notice + opt-out); pseudonymous visitor insights | onboarding, My notes, Privacy; admin → Visitors; `api/src/insights.ts` |
 | Only their groups' topics: a group switch and a per-person setting that hide public topics | admin → Groups, People; `topicAccess` in `api/src/audience.ts` |
+| Campaign links: one UTM link per placement, and the visits, sign-ups, courses and purchases each brought | admin → Campaign links; `api/src/routes/campaigns.ts` |
 | Android app wrapper to keep notes out of Chrome's spam checks | `android/README.md` |
 
 ```

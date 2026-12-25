@@ -14,6 +14,7 @@ export function Privacy() {
         <li><strong>Your journal</strong>, encrypted with a key that is unique to you. Nobody else can read it, including the people who run this site; they see only how many entries exist and when.</li>
         <li><strong>Referrals</strong>: when someone opens your link, a random id for their browser (not who they are), so each device counts once.</li>
         <li><strong>For topic suggestions</strong> (see below): what this browser tells every site (language, time zone, device and browser type, screen size, display and accessibility settings, connection type, how you arrived) and what you do here (topics you look at, search for, choose and follow).</li>
+        <li><strong>Which of our links brought you</strong>, if you arrived through one (for example from a post or a message): we count visits through each link without knowing who visited, and note the link on your account if you sign up within 30 days, so we can see which places help people find us. It is never shared. A browser that sends Global Privacy Control is only counted, not noted on the account.</li>
         <li><strong>Purchases</strong>: what you bought, the amount and when. Payments are handled by Razorpay; we never see your card, UPI or bank details.</li>
       </ul>
       <h2>What we do not do</h2>

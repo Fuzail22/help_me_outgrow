@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { SessionProvider } from './lib/session';
 import { ns } from './lib/ns';
+import { campaignFromUrl, rememberCampaign } from './lib/device';
 import { Layout } from './components/Layout';
 import { Landing } from './pages/Landing';
 import { Onboard } from './pages/Onboard';
@@ -26,6 +27,16 @@ const redirect = sessionStorage.getItem('hmo_redirect');
 if (redirect) { sessionStorage.removeItem('hmo_redirect'); history.replaceState(null, '', redirect); }
 
 // Keep the browser's install prompt so the quote page can offer it later.
+// G16: arriving through a campaign link: remember it (30 days) and count one anonymous visit per browser session.
+{
+  const c = campaignFromUrl(location.href);
+  if (c) {
+    rememberCampaign(c);
+    let first = true; try { first = !sessionStorage.getItem('hmo_hit'); sessionStorage.setItem('hmo_hit', '1'); } catch { /* ignore */ }
+    const API = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
+    if (first) void fetch(`${API}/api/campaigns/hit`, { method: 'POST', credentials: API ? 'include' : 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(c) }).catch(() => undefined);
+  }
+}
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); (window as any).__hmoInstall = e; window.dispatchEvent(new Event('hmo-installable')); });
 window.addEventListener('appinstalled', () => { void ns.track('installed', {}, { signedIn: true }); });
 
